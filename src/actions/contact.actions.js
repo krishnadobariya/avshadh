@@ -1,0 +1,48 @@
+"use server";
+
+import { createClient } from "@/lib/supabase/server";
+import { actionError, actionSuccess } from "@/lib/errors";
+import { getEmailConfig, sendEmail } from "@/lib/email/resend";
+import { adminNewContactMessageTemplate } from "@/lib/email/templates";
+import { checkRateLimit } from "@/lib/rate-limit";
+
+export async function submitContactMessageAction(payload) {
+  const name = String(payload.name || "").trim();
+  const email = String(payload.email || "").trim();
+  const phone = String(payload.phone || "").trim();
+  const subject = String(payload.subject || "").trim();
+  const message = String(payload.message || "").trim();
+
+  if (name.length < 2 || !email.includes("@") || message.length < 5) {
+    return actionError("Please provide your name, a valid email, and a message.");
+  }
+
+  const rl = checkRateLimit(`contact:${email}`, { limit: 5, windowMs: 60_000 });
+  if (!rl.allowed) {
+    return actionError("Too many messages sent. Please wait a minute.");
+  }
+
+  const supabase = await createClient();
+  if (!supabase) {
+    return actionError("Supabase is not configured.");
+  }
+
+  const { error } = await supabase.from("contact_messages").insert({
+    name,
+    email,
+    phone: phone || null,
+    subject: subject || null,
+    message,
+    status: "new",
+  });
+
+  if (error) return actionError(error);
+
+  const { adminEmail } = getEmailConfig();
+  await sendEmail({
+    to: adminEmail,
+    ...adminNewContactMessageTemplate({ name, email, subject, message }),
+  });
+
+  return actionSuccess(null, "Thank you! Your message has been received.");
+}
