@@ -17,11 +17,9 @@ export async function POST(request) {
       data: { user },
     } = await supabase.auth.getUser();
 
-    if (!user) {
-      return NextResponse.json({ error: "Authentication required." }, { status: 401 });
-    }
-
-    const rl = checkRateLimit(`checkout:${user.id}`, { limit: 15, windowMs: 60_000 });
+    const rlKey =
+      user?.id || request.headers.get("x-forwarded-for") || "guest";
+    const rl = checkRateLimit(`checkout:${rlKey}`, { limit: 15, windowMs: 60_000 });
     if (!rl.allowed) {
       return NextResponse.json(
         { error: "Too many checkout requests. Please wait a moment." },
@@ -31,6 +29,14 @@ export async function POST(request) {
 
     const body = await request.json();
     const { items, couponCode, shippingAddress, idempotencyKey } = body;
+
+    const customerEmail = user?.email || shippingAddress?.email;
+    if (!shippingAddress?.fullName || !shippingAddress?.phone || !customerEmail) {
+      return NextResponse.json(
+        { error: "Full name, email, and phone number are required." },
+        { status: 400 }
+      );
+    }
 
     if (idempotencyKey) {
       const admin = createAdminClient();

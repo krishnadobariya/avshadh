@@ -1,9 +1,11 @@
 import { siteConfig } from "@/config/site";
+import { getPublishedBlogPosts } from "@/services/blog.service";
 import { getPublicSitemapProducts } from "@/lib/seo";
 
 const STATIC_ROUTES = [
   "",
   "/about",
+  "/blog",
   "/products",
   "/shop",
   "/wholesale",
@@ -40,5 +42,18 @@ export default async function sitemap() {
     productEntries = [];
   }
 
-  return [...staticEntries, ...productEntries];
+  let blogEntries = [];
+  try {
+    const posts = await getPublishedBlogPosts();
+    blogEntries = (posts || []).map((post) => ({
+      url: `${baseUrl}/blog/${post.slug}`,
+      lastModified: post.publishedAt ? new Date(post.publishedAt) : undefined,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    }));
+  } catch {
+    blogEntries = [];
+  }
+
+  return [...staticEntries, ...productEntries, ...blogEntries];
 }

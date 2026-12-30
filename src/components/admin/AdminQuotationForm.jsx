@@ -2,13 +2,15 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Plus, X } from "lucide-react";
 import { toast } from "sonner";
 import { createQuotationAction } from "@/actions/wholesale.actions";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader } from "@/components/ui/Card";
 
-export function AdminQuotationForm({ enquiry }) {
+export function AdminQuotationForm({ enquiry, hasExistingQuotes = false }) {
   const router = useRouter();
+  const [open, setOpen] = useState(!hasExistingQuotes);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
     enquiryId: enquiry.id,
@@ -34,15 +36,52 @@ export function AdminQuotationForm({ enquiry }) {
     }
 
     toast.success(res.message);
+    if (hasExistingQuotes) {
+      setOpen(false);
+    }
     router.refresh();
   }
 
+  if (!open) {
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-dashed border-[#183F20]/20 bg-[#F7F7EF]/60 px-6 py-4">
+        <div>
+          <p className="text-sm font-semibold text-[#183F20]">
+            Need to send a revised price or updated terms?
+          </p>
+          <p className="text-xs text-stone-500">
+            Create an updated quotation for {enquiry.company_name}.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#183F20] px-5 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#245C28]"
+        >
+          <Plus className="h-3.5 w-3.5 text-[#E2B448]" />
+          Send Revised Quotation
+        </button>
+      </div>
+    );
+  }
+
   return (
-    <Card>
-      <CardHeader>
+    <Card className="rounded-3xl border-[#183F20]/10 shadow-sm">
+      <CardHeader className="flex flex-row items-center justify-between border-b border-[#183F20]/10 bg-[#F7F7EF]/60 px-6 py-4">
         <h2 className="text-lg font-semibold text-[#183F20]">
-          Create Negotiated Quotation
+          {hasExistingQuotes
+            ? "Send Revised Quotation"
+            : "Create Negotiated Quotation"}
         </h2>
+        {hasExistingQuotes && (
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            className="rounded-full p-1.5 text-stone-500 hover:bg-stone-200/60"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        )}
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2">

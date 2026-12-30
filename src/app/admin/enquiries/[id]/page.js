@@ -1,12 +1,13 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import Link from "next/link";
+import { Globe, Mail, MapPin, Package, Phone } from "lucide-react";
 import { getEnquiryByIdAdmin } from "@/services/enquiries.service";
 import { formatCurrency, formatDate } from "@/utils/format";
 import { Badge } from "@/components/ui/Badge";
-import { Card, CardContent } from "@/components/ui/Card";
 import { EmptyState, LoadingState } from "@/components/ui/StateFeedback";
 import { AdminQuotationForm } from "@/components/admin/AdminQuotationForm";
+import { AdminQuotationChat } from "@/components/admin/AdminQuotationChat";
+import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 
 export const metadata = {
   title: "Review Enquiry",
@@ -26,79 +27,151 @@ async function AdminEnquiryDetailContent({ paramsPromise }) {
     );
   }
 
+  const quotations = enquiry.quotations || [];
+
   return (
     <div className="space-y-6">
-      <Card>
-        <CardContent className="space-y-3 p-6 text-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-xl font-bold text-[#183F20]">
+      {/* Buyer Enquiry Details Card */}
+      <div className="overflow-hidden rounded-3xl border border-[#183F20]/10 bg-white shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#183F20]/10 bg-[#F7F7EF]/70 px-6 py-4">
+          <div>
+            <h2 className="font-serif text-xl font-bold text-[#183F20]">
               {enquiry.company_name} ({enquiry.country})
             </h2>
-            <Badge tone="emerald">{enquiry.status}</Badge>
-          </div>
-          <p>
-            <strong>Contact:</strong> {enquiry.contact_name} · {enquiry.email} ·{" "}
-            {enquiry.phone}
-          </p>
-          <p>
-            <strong>Product:</strong> {enquiry.product_interest} ·{" "}
-            <strong>Quantity:</strong> {enquiry.quantity} {enquiry.unit}
-          </p>
-          <p>
-            <strong>Packaging:</strong> {enquiry.packaging_requirement || "—"} ·{" "}
-            <strong>Destination:</strong> {enquiry.destination_location || "—"}
-          </p>
-          {enquiry.message ? (
-            <p className="rounded bg-stone-50 p-3 text-stone-700">
-              {enquiry.message}
+            <p className="text-xs text-stone-500">
+              Submitted {formatDate(enquiry.created_at)}
             </p>
-          ) : null}
-        </CardContent>
-      </Card>
+          </div>
+          <Badge tone="emerald">{enquiry.status}</Badge>
+        </div>
 
-      {enquiry.quotations?.length ? (
-        <Card>
-          <CardContent className="space-y-3 p-6">
-            <h3 className="font-semibold text-[#183F20]">Sent Quotations</h3>
-            {enquiry.quotations.map((q) => (
-              <div
-                key={q.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-stone-200 p-4 text-sm"
-              >
-                <div>
-                  <p className="font-semibold">
-                    {q.quotation_number} —{" "}
-                    {formatCurrency(q.total_amount, q.currency)}
-                  </p>
-                  <p className="text-xs text-stone-500">
-                    Created {formatDate(q.created_at)}
-                    {q.buyer_notes ? ` · Buyer note: "${q.buyer_notes}"` : ""}
-                  </p>
+        <div className="grid gap-4 p-6 text-xs sm:grid-cols-3">
+          <div className="space-y-1.5 rounded-2xl bg-[#F7F7EF]/70 p-4">
+            <p className="font-bold uppercase tracking-wider text-[#183F20]/65">
+              Buyer Contact
+            </p>
+            <p className="text-sm font-bold text-[#183F20]">
+              {enquiry.contact_name}
+            </p>
+            <p className="flex items-center gap-1.5 text-stone-600">
+              <Mail className="h-3.5 w-3.5 text-[#245C28]" />
+              {enquiry.email}
+            </p>
+            <p className="flex items-center gap-1.5 text-stone-600">
+              <Phone className="h-3.5 w-3.5 text-[#245C28]" />
+              {enquiry.phone}
+            </p>
+          </div>
+
+          <div className="space-y-1.5 rounded-2xl bg-[#F7F7EF]/70 p-4">
+            <p className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-[#183F20]/65">
+              <Package className="h-3.5 w-3.5 text-[#245C28]" />
+              Product &amp; Volume
+            </p>
+            <p className="text-sm font-bold text-[#183F20]">
+              {enquiry.product_interest}
+            </p>
+            <p className="text-stone-700">
+              Quantity:{" "}
+              <strong>
+                {enquiry.quantity} {enquiry.unit}
+              </strong>
+            </p>
+          </div>
+
+          <div className="space-y-1.5 rounded-2xl bg-[#F7F7EF]/70 p-4">
+            <p className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-[#183F20]/65">
+              <MapPin className="h-3.5 w-3.5 text-[#245C28]" />
+              Packaging &amp; Delivery
+            </p>
+            <p className="text-stone-700">
+              Packaging: <strong>{enquiry.packaging_requirement || "—"}</strong>
+            </p>
+            <p className="text-stone-700">
+              Destination: <strong>{enquiry.destination_location || "—"}</strong>
+            </p>
+          </div>
+
+          {enquiry.message && (
+            <div className="rounded-2xl border border-[#183F20]/10 bg-white p-4 text-sm text-stone-700 sm:col-span-3">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#183F20]/60">
+                Buyer Notes
+              </p>
+              <p className="mt-1 leading-relaxed">{enquiry.message}</p>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Sent Quotations History */}
+      {quotations.length > 0 && (
+        <div className="overflow-hidden rounded-3xl border border-[#183F20]/10 bg-white shadow-sm">
+          <div className="border-b border-[#183F20]/10 bg-[#F7F7EF]/70 px-6 py-4">
+            <h3 className="text-base font-bold text-[#183F20]">
+              Sent Quotations ({quotations.length})
+            </h3>
+          </div>
+          <div className="divide-y divide-[#183F20]/10">
+            {quotations.map((q) => (
+              <div key={q.id} className="space-y-2 p-5 text-sm">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="font-serif text-base font-bold text-[#183F20]">
+                      #{q.quotation_number} —{" "}
+                      {formatCurrency(q.total_amount, q.currency)}
+                    </p>
+                    <p className="text-xs text-stone-500">
+                      Incoterm: {q.incoterm || "FOB"} · Sent{" "}
+                      {formatDate(q.created_at)}
+                      {q.valid_until
+                        ? ` · Valid until ${formatDate(q.valid_until)}`
+                        : ""}
+                    </p>
+                  </div>
+                  <Badge tone={q.status === "accepted" ? "emerald" : "amber"}>
+                    {q.status}
+                  </Badge>
                 </div>
-                <Badge tone="amber">{q.status}</Badge>
+
+                {q.notes && (
+                  <p className="text-xs text-stone-600">
+                    <strong>Your Note:</strong> {q.notes}
+                  </p>
+                )}
+
+                {q.buyer_notes && (
+                  <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">
+                    <strong>Buyer Negotiation Note:</strong> {q.buyer_notes}
+                  </div>
+                )}
               </div>
             ))}
-          </CardContent>
-        </Card>
-      ) : null}
+          </div>
+        </div>
+      )}
 
-      <AdminQuotationForm enquiry={enquiry} />
+      {/* Single Unified Chat Panel Across All Quotations */}
+      {quotations.length > 0 && <AdminQuotationChat quotations={quotations} />}
+
+      <AdminQuotationForm
+        enquiry={enquiry}
+        hasExistingQuotes={quotations.length > 0}
+      />
     </div>
   );
 }
 
 export default function AdminEnquiryDetailPage({ params }) {
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-[#183F20]">Review Enquiry</h1>
-        <Link
-          href="/admin/enquiries"
-          className="text-sm font-medium text-[#245C28] hover:underline"
-        >
-          ← Back to Enquiries
-        </Link>
-      </div>
+    <div className="space-y-8">
+      <AdminPageHeader
+        badge="Quotation"
+        title="Review B2B Enquiry"
+        description="Inspect buyer requirements and send an official FOB/CIF quotation."
+        icon={Globe}
+        backHref="/admin/enquiries"
+        backLabel="Back to Enquiries"
+      />
       <Suspense fallback={<LoadingState label="Loading enquiry..." />}>
         <AdminEnquiryDetailContent paramsPromise={params} />
       </Suspense>

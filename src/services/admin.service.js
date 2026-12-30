@@ -64,7 +64,7 @@ export async function getAdminOrders() {
 
   const { data } = await supabase
     .from("orders")
-    .select("*, shipments ( * ), payments ( * )")
+    .select("*, order_items ( * ), shipments ( * ), payments ( * )")
     .order("created_at", { ascending: false });
 
   return { data: data || [], isConfigured: true };

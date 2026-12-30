@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
 
-export function ProductDetailClient({ product }) {
+export function ProductDetailClient({ product, initialWishlisted = false }) {
   const addItem = useCart((state) => state.addItem);
   const images = product.images || [];
   const variants = product.variants || [];
@@ -22,17 +22,22 @@ export function ProductDetailClient({ product }) {
 
   const [activeImage, setActiveImage] = useState(images[0]?.image_url || null);
   const [selectedVariant, setSelectedVariant] = useState(variants[0] || null);
+  const [wishlisted, setWishlisted] = useState(initialWishlisted);
+  const [togglingWishlist, setTogglingWishlist] = useState(false);
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewTitle, setReviewTitle] = useState("");
   const [reviewComment, setReviewComment] = useState("");
   const [submittingReview, setSubmittingReview] = useState(false);
 
   async function handleWishlist() {
+    setTogglingWishlist(true);
     const res = await toggleWishlistAction(product.id);
+    setTogglingWishlist(false);
     if (!res.ok) {
       toast.error(res.error || "Please sign in to save items to your wishlist.");
       return;
     }
+    setWishlisted(Boolean(res.data?.wishlisted));
     toast.success(res.message);
   }
 
@@ -196,10 +201,24 @@ export function ProductDetailClient({ product }) {
               </Button>
             </Link>
 
-            <Button size="lg" variant="outline" onClick={handleWishlist}>
-              <Heart className="h-4 w-4" />
-              Wishlist
-            </Button>
+            <button
+              type="button"
+              onClick={handleWishlist}
+              disabled={togglingWishlist}
+              className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border px-5 py-2.5 text-sm font-semibold transition-all disabled:opacity-60 ${
+                wishlisted
+                  ? "border-[#E2B448] bg-[#EEF2E6] text-[#183F20]"
+                  : "border-stone-300 bg-white text-[#183F20] hover:border-[#183F20]"
+              }`}
+            >
+              <Heart
+                fill={wishlisted ? "currentColor" : "none"}
+                className={`h-4 w-4 ${
+                  wishlisted ? "text-rose-600" : ""
+                }`}
+              />
+              {wishlisted ? "In Wishlist" : "Wishlist"}
+            </button>
           </div>
         </div>
       </div>
@@ -336,75 +355,137 @@ export function ProductDetailClient({ product }) {
       ) : null}
 
       {/* Product Reviews */}
-      <Card>
-        <CardContent className="space-y-6 p-6">
-          <h2 className="text-lg font-semibold text-[#183F20]">
-            Customer Reviews ({reviews.length})
+      <div className="grid items-start gap-8 lg:grid-cols-12">
+        {/* Left 5 Cols: Warm Cream Write-a-Review Card */}
+        <div className="rounded-3xl border border-[#C6A64B]/30 bg-[#F7F7EF] p-6 shadow-sm sm:p-7 lg:col-span-5">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#183F20]">
+            <Star className="h-3.5 w-3.5 fill-[#E2B448] text-[#E2B448]" />
+            Share Feedback
+          </span>
+          <h2 className="mt-3 font-serif text-xl font-bold text-[#183F20]">
+            Write a Review
           </h2>
+          <p className="mt-1 text-xs text-stone-600">
+            Let other buyers know about quality, aroma, and packaging.
+          </p>
+
+          <form onSubmit={handleReviewSubmit} className="mt-5 space-y-4">
+            {/* Interactive Star Rating Selector */}
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-[#183F20]/80">
+                Your Rating
+              </label>
+              <div className="flex items-center gap-1.5">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => setReviewRating(n)}
+                    aria-label={`Rate ${n} stars`}
+                    className="cursor-pointer rounded-lg p-1 transition-transform hover:scale-110"
+                  >
+                    <Star
+                      className={`h-6 w-6 ${
+                        n <= reviewRating
+                          ? "fill-[#E2B448] text-[#E2B448]"
+                          : "text-stone-300"
+                      }`}
+                    />
+                  </button>
+                ))}
+                <span className="ml-2 text-xs font-semibold text-[#183F20]">
+                  {reviewRating} / 5
+                </span>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-[#183F20]/80">
+                Review Headline
+              </label>
+              <input
+                value={reviewTitle}
+                onChange={(e) => setReviewTitle(e.target.value)}
+                placeholder="e.g. Fresh aroma and fine texture"
+                className="w-full rounded-xl border border-[#183F20]/15 bg-white px-4 py-2.5 text-sm text-[#183F20] placeholder:text-stone-400 transition-colors focus:border-[#E2B448] focus:ring-2 focus:ring-[#E2B448]/25 focus:outline-none"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-[#183F20]/80">
+                Your Review
+              </label>
+              <textarea
+                rows={3}
+                value={reviewComment}
+                onChange={(e) => setReviewComment(e.target.value)}
+                placeholder="Share your experience with this product..."
+                className="w-full rounded-xl border border-[#183F20]/15 bg-white px-4 py-2.5 text-sm text-[#183F20] placeholder:text-stone-400 transition-colors focus:border-[#E2B448] focus:ring-2 focus:ring-[#E2B448]/25 focus:outline-none"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={submittingReview}
+              className="w-full cursor-pointer rounded-full bg-[#183F20] py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#245C28] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {submittingReview ? "Submitting..." : "Submit Review"}
+            </button>
+          </form>
+        </div>
+
+        {/* Right 7 Cols: Customer Reviews List */}
+        <div className="space-y-4 lg:col-span-7">
+          <div className="flex items-center justify-between">
+            <h2 className="font-serif text-2xl font-bold text-[#183F20]">
+              Customer Reviews ({reviews.length})
+            </h2>
+          </div>
 
           {reviews.length > 0 ? (
             <div className="space-y-4">
               {reviews.map((rev) => (
-                <div key={rev.id} className="rounded-lg border border-stone-200 p-4">
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-stone-900">
+                <div
+                  key={rev.id}
+                  className="rounded-2xl border border-stone-200/80 bg-white p-5 shadow-xs"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-serif text-base font-bold text-[#183F20]">
                       {rev.author_name}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-sm font-medium text-[#C6A64B]">
-                      <Star className="h-4 w-4 fill-current" />
-                      {rev.rating}/5
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#F7F7EF] px-3 py-1 text-xs font-bold text-[#183F20]">
+                      <Star className="h-3.5 w-3.5 fill-[#E2B448] text-[#E2B448]" />
+                      {rev.rating} / 5
                     </span>
                   </div>
                   {rev.title ? (
-                    <p className="mt-1 text-sm font-medium text-stone-800">
+                    <p className="mt-2 text-sm font-semibold text-[#183F20]">
                       {rev.title}
                     </p>
                   ) : null}
                   {rev.comment ? (
-                    <p className="mt-1 text-sm text-stone-600">{rev.comment}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-stone-600 sm:text-sm">
+                      {rev.comment}
+                    </p>
                   ) : null}
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-sm text-stone-500">
-              No reviews yet. Be the first to review this product.
-            </p>
-          )}
-
-          <form onSubmit={handleReviewSubmit} className="grid gap-3 border-t border-stone-100 pt-4 sm:grid-cols-2">
-            <select
-              value={reviewRating}
-              onChange={(e) => setReviewRating(Number(e.target.value))}
-              className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm"
-            >
-              {[5, 4, 3, 2, 1].map((n) => (
-                <option key={n} value={n}>
-                  {n} Star{n > 1 ? "s" : ""}
-                </option>
-              ))}
-            </select>
-            <input
-              value={reviewTitle}
-              onChange={(e) => setReviewTitle(e.target.value)}
-              placeholder="Review headline"
-              className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
-            />
-            <textarea
-              rows={2}
-              value={reviewComment}
-              onChange={(e) => setReviewComment(e.target.value)}
-              placeholder="Share your experience..."
-              className="rounded-lg border border-stone-300 px-3 py-2 text-sm sm:col-span-2"
-            />
-            <div className="sm:col-span-2">
-              <Button type="submit" size="sm" disabled={submittingReview}>
-                {submittingReview ? "Submitting..." : "Submit Review"}
-              </Button>
+            <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-[#C6A64B]/50 bg-[#F7F7EF]/50 px-6 py-14 text-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EEF2E6] text-[#183F20]">
+                <Star className="h-5 w-5 text-[#245C28]" />
+              </div>
+              <p className="mt-3 font-serif text-base font-bold text-[#183F20]">
+                No reviews yet
+              </p>
+              <p className="mt-1 max-w-xs text-xs text-stone-500">
+                Be the first to review {product.name} using the form on the left.
+              </p>
             </div>
-          </form>
-        </CardContent>
-      </Card>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

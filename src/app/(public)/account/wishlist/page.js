@@ -1,12 +1,11 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { ArrowRight, Heart } from "lucide-react";
 import { requireAuth } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { PageHeader } from "@/components/layout/PageHeader";
 import { Container } from "@/components/ui/Container";
-import { Button } from "@/components/ui/Button";
-import { Card, CardContent } from "@/components/ui/Card";
-import { EmptyState, LoadingState } from "@/components/ui/StateFeedback";
+import { LoadingState } from "@/components/ui/StateFeedback";
+import { AccountPageBanner } from "@/components/account/AccountPageBanner";
 
 export const metadata = {
   title: "My Wishlist",
@@ -31,39 +30,55 @@ async function WishlistContent() {
 
   if (!items.length) {
     return (
-      <EmptyState
-        title="Your wishlist is empty"
-        description="Save your favorite dehydrated powders and organic ingredients while browsing."
-        action={
-          <Link href="/shop">
-            <Button>Browse Shop</Button>
-          </Link>
-        }
-      />
+      <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-[#C6A64B]/50 bg-[#F7F7EF]/60 px-6 py-16 text-center">
+        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EEF2E6] text-[#183F20]">
+          <Heart className="h-6 w-6" />
+        </div>
+        <h2 className="mt-4 font-serif text-xl font-bold text-[#183F20]">
+          Your wishlist is empty
+        </h2>
+        <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-stone-600 sm:text-sm">
+          Save your favorite dehydrated powders and organic ingredients while browsing.
+        </p>
+        <Link
+          href="/products#full-range"
+          className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#183F20] px-6 py-3 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#245C28]"
+        >
+          <span>Browse Our Products</span>
+          <ArrowRight className="h-3.5 w-3.5 text-[#E2B448]" />
+        </Link>
+      </div>
     );
   }
 
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((w) => (
-        <Card key={w.id}>
-          <CardContent className="space-y-3 p-5">
+        <div
+          key={w.id}
+          className="flex flex-col justify-between space-y-4 rounded-2xl border border-stone-200/80 bg-white p-5 shadow-xs transition-all hover:border-[#E2B448]"
+        >
+          <div>
             <Link
               href={`/products/${w.products.slug}`}
-              className="text-base font-semibold text-[#183F20] hover:underline"
+              className="font-serif text-base font-bold text-[#183F20] hover:underline"
             >
               {w.products.name}
             </Link>
             {w.products.short_description ? (
-              <p className="text-sm text-stone-600">{w.products.short_description}</p>
+              <p className="mt-1.5 text-xs leading-relaxed text-stone-600">
+                {w.products.short_description}
+              </p>
             ) : null}
-            <Link href={`/products/${w.products.slug}`} className="inline-block">
-              <Button size="sm" variant="outline">
-                View Product
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
+          </div>
+          <Link
+            href={`/products/${w.products.slug}`}
+            className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[#183F20]/20 bg-[#F7F7EF] px-4 py-2 text-xs font-semibold text-[#183F20] transition-colors hover:bg-[#183F20] hover:text-white"
+          >
+            View Product
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
       ))}
     </div>
   );
@@ -71,13 +86,14 @@ async function WishlistContent() {
 
 export default function WishlistPage() {
   return (
-    <div>
-      <PageHeader
-        badge="Saved Items"
-        title="My Wishlist"
-        description="Products you have saved for later purchase."
-      />
-      <Container className="py-12">
+    <div className="bg-white py-10 sm:py-14">
+      <Container className="space-y-8">
+        <AccountPageBanner
+          badge="Saved Items"
+          title="My Wishlist"
+          description="Products you have saved for later purchase."
+          icon={Heart}
+        />
         <Suspense fallback={<LoadingState label="Loading wishlist..." />}>
           <WishlistContent />
         </Suspense>

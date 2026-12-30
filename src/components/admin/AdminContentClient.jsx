@@ -37,7 +37,8 @@ export function AdminContentClient({ pages = [], testimonials = [] }) {
 
   async function handleAddTestimonial(e) {
     e.preventDefault();
-    const fd = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const fd = new FormData(form);
     const res = await upsertTestimonialAction({
       authorName: fd.get("authorName"),
       authorRole: fd.get("authorRole"),
@@ -49,7 +50,7 @@ export function AdminContentClient({ pages = [], testimonials = [] }) {
     });
     if (!res.ok) return toast.error(res.error);
     toast.success("Testimonial added.");
-    e.currentTarget.reset();
+    form.reset();
     router.refresh();
   }
 

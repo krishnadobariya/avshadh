@@ -2,7 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { actionError, actionSuccess } from "@/lib/errors";
-import { getEmailConfig, sendEmail } from "@/lib/email/resend";
+import { getEmailConfig, sendEmail } from "@/lib/email/mailer";
 import { adminNewContactMessageTemplate } from "@/lib/email/templates";
 import { checkRateLimit } from "@/lib/rate-limit";
 
@@ -41,6 +41,7 @@ export async function submitContactMessageAction(payload) {
   const { adminEmail } = getEmailConfig();
   await sendEmail({
     to: adminEmail,
+    replyTo: email,
     ...adminNewContactMessageTemplate({ name, email, subject, message }),
   });
 

@@ -1,17 +1,31 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { AppError } from "@/lib/errors";
-import { getEmailConfig, sendEmail } from "@/lib/email/resend";
+import { AVSHDH_PRODUCT_RANGE } from "@/config/product-catalog";
+import {
+  calculateShippingAmount,
+  getShippingConfig,
+} from "@/services/shipping.service";
+import { getEmailConfig, sendEmail } from "@/lib/email/mailer";
 import {
   adminNewRetailOrderTemplate,
   orderConfirmationTemplate,
   paymentConfirmationTemplate,
 } from "@/lib/email/templates";
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 function parseCartItemKey(rawId) {
-  const parts = String(rawId || "").split(":");
+  const str = String(rawId || "");
+  if (str.includes(":")) {
+    const parts = str.split(":");
+    return {
+      productId: parts[0],
+      variantId: parts[1] || null,
+    };
+  }
   return {
-    productId: parts[0],
-    variantId: parts[1] || null,
+    productId: str,
+    variantId: null,
   };
 }
 
@@ -45,34 +59,126 @@ export async function computeServerOrderTotals({
     }
 
     const { productId, variantId } = parseCartItemKey(item.id);
-    const { data: product } = await admin
-      .from("products")
-      .select("id, name, is_published, is_b2c_enabled")
-      .eq("id", productId)
-      .maybeSingle();
+    const lookupSlug = item.slug || (!UUID_RE.test(productId) ? productId : null);
+    let product = null;
 
-    if (!product || !product.is_published || !product.is_b2c_enabled) {
-      throw new AppError("One or more products are unavailable.", {
-        code: "PRODUCT_UNAVAILABLE",
-        status: 400,
-      });
+    if (UUID_RE.test(productId)) {
+      const { data } = await admin
+        .from("products")
+        .select("id, name, slug, is_published, is_b2c_enabled")
+        .eq("id", productId)
+        .maybeSingle();
+      product = data;
+    } else if (lookupSlug) {
+      const { data } = await admin
+        .from("products")
+        .select("id, name, slug, is_published, is_b2c_enabled")
+        .eq("slug", lookupSlug)
+        .maybeSingle();
+      product = data;
+    }
+
+    if (!product && lookupSlug) {
+      const catalogItem = AVSHDH_PRODUCT_RANGE.find((p) => p.slug === lookupSlug);
+      if (catalogItem) {
+        const { data: inserted, error: upsertError } = await admin
+          .from("products")
+          .upsert(
+            {
+              name: catalogItem.name,
+              slug: catalogItem.slug,
+              short_description: `${catalogItem.grade} · ${catalogItem.convertedForm}`,
+              is_published: true,
+              is_b2c_enabled: true,
+              is_b2b_enabled: true,
+            },
+            { onConflict: "slug" }
+          )
+          .select("id, name, slug, is_published, is_b2c_enabled")
+          .single();
+
+        if (upsertError) {
+          throw new AppError(
+            `Unable to prepare product ${catalogItem.name}: ${upsertError.message}`,
+            { code: "PRODUCT_SYNC_FAILED", status: 500 }
+          );
+        }
+
+        if (inserted) {
+          product = inserted;
+          const opt = catalogItem.retailOptions?.[0];
+          if (opt) {
+            await admin.from("product_variants").insert({
+              product_id: inserted.id,
+              label: opt.label,
+              pack_size: 250,
+              unit: "Gram",
+              b2c_price: opt.price,
+              currency: "INR",
+              is_active: true,
+              sort_order: 1,
+            });
+          }
+        }
+      }
+    }
+
+    if (!product) {
+      throw new AppError(
+        `Product (${lookupSlug || productId}) was not found. Please remove it from cart and re-add.`,
+        {
+          code: "PRODUCT_UNAVAILABLE",
+          status: 400,
+        }
+      );
+    }
+
+    if (!product.is_published) {
+      throw new AppError(
+        `${product.name} is currently unpublished. Publish it in Admin → Products to allow checkout.`,
+        {
+          code: "PRODUCT_UNAVAILABLE",
+          status: 400,
+        }
+      );
+    }
+
+    if (!product.is_b2c_enabled) {
+      throw new AppError(
+        `${product.name} is not enabled for B2C Retail checkout. Enable Retail (B2C) in Admin → Products.`,
+        {
+          code: "PRODUCT_UNAVAILABLE",
+          status: 400,
+        }
+      );
     }
 
     let variant = null;
-    if (variantId) {
+    if (variantId && UUID_RE.test(variantId)) {
       const { data: v } = await admin
         .from("product_variants")
         .select("*")
         .eq("id", variantId)
-        .eq("product_id", productId)
+        .eq("product_id", product.id)
         .eq("is_active", true)
         .maybeSingle();
       variant = v;
-    } else {
+    } else if (item.unit) {
       const { data: v } = await admin
         .from("product_variants")
         .select("*")
-        .eq("product_id", productId)
+        .eq("product_id", product.id)
+        .eq("label", item.unit)
+        .eq("is_active", true)
+        .maybeSingle();
+      variant = v;
+    }
+
+    if (!variant) {
+      const { data: v } = await admin
+        .from("product_variants")
+        .select("*")
+        .eq("product_id", product.id)
         .eq("is_active", true)
         .order("sort_order", { ascending: true })
         .limit(1)
@@ -91,7 +197,7 @@ export async function computeServerOrderTotals({
     let invQuery = admin
       .from("inventory")
       .select("*")
-      .eq("product_id", productId);
+      .eq("product_id", product.id);
 
     invQuery = variant.id
       ? invQuery.eq("variant_id", variant.id)
@@ -179,7 +285,8 @@ export async function computeServerOrderTotals({
   }
 
   const afterDiscount = Math.max(0, subtotal - discountAmount);
-  const shippingAmount = afterDiscount >= 1500 ? 0 : 99;
+  const shippingConfig = await getShippingConfig();
+  const shippingAmount = calculateShippingAmount(afterDiscount, shippingConfig);
   const totalAmount = Number((afterDiscount + shippingAmount).toFixed(2));
 
   return {
@@ -230,9 +337,9 @@ export async function finalizeVerifiedOrder({
     .from("orders")
     .insert({
       order_number: generateOrderNumber(),
-      user_id: user.id,
+      user_id: user?.id || null,
       customer_name: shippingAddress.fullName,
-      customer_email: user.email,
+      customer_email: user?.email || shippingAddress?.email || "",
       customer_phone: shippingAddress.phone,
       shipping_address: shippingAddress,
       order_channel: "b2c",
@@ -312,39 +419,49 @@ export async function finalizeVerifiedOrder({
   }
 
   const { adminEmail } = getEmailConfig();
+  const recipientEmail = user?.email || shippingAddress?.email || "";
   const emailTasks = [
     sendEmail({
-      to: user.email,
-      ...orderConfirmationTemplate({
-        orderNumber: order.order_number,
-        customerName: shippingAddress.fullName,
-        totalAmount: totals.totalAmount,
-        currency: totals.currency,
-      }),
-    }),
-    sendEmail({
       to: adminEmail,
+      ...(recipientEmail ? { replyTo: recipientEmail } : {}),
       ...adminNewRetailOrderTemplate({
         orderNumber: order.order_number,
         customerName: shippingAddress.fullName,
+        customerEmail: recipientEmail,
         totalAmount: totals.totalAmount,
         currency: totals.currency,
+        channel: "Retail",
       }),
     }),
   ];
 
-  if (paymentInfo.status === "captured") {
+  if (recipientEmail) {
     emailTasks.push(
       sendEmail({
-        to: user.email,
-        ...paymentConfirmationTemplate({
+        to: recipientEmail,
+        ...orderConfirmationTemplate({
+          orderId: order.id,
           orderNumber: order.order_number,
-          paymentId: paymentInfo.providerPaymentId,
-          amount: totals.totalAmount,
+          customerName: shippingAddress.fullName,
+          totalAmount: totals.totalAmount,
           currency: totals.currency,
         }),
       })
     );
+
+    if (paymentInfo.status === "captured") {
+      emailTasks.push(
+        sendEmail({
+          to: recipientEmail,
+          ...paymentConfirmationTemplate({
+            orderNumber: order.order_number,
+            paymentId: paymentInfo.providerPaymentId,
+            amount: totals.totalAmount,
+            currency: totals.currency,
+          }),
+        })
+      );
+    }
   }
 
   await Promise.allSettled(emailTasks);

@@ -1,9 +1,13 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
+import { BarChart3 } from "lucide-react";
 import { getAdminReports } from "@/services/admin.service";
 import { LoadingState } from "@/components/ui/StateFeedback";
 import { AdminReportsClient } from "@/components/admin/AdminReportsClient";
+import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 
 async function AdminReportsLoader() {
+  await connection();
   const data = await getAdminReports();
   return (
     <AdminReportsClient
@@ -17,13 +21,13 @@ async function AdminReportsLoader() {
 
 export default function AdminReportsPage() {
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-[#183F20]">Reports &amp; Analytics</h1>
-        <p className="text-sm text-stone-600">
-          Sales, product, enquiry, and customer reports generated from live Supabase data.
-        </p>
-      </div>
+    <div className="space-y-8">
+      <AdminPageHeader
+        badge="Analytics"
+        title="Reports & Analytics"
+        description="Sales, product, enquiry, and customer reports generated from live Supabase data."
+        icon={BarChart3}
+      />
       <Suspense fallback={<LoadingState label="Generating reports..." />}>
         <AdminReportsLoader />
       </Suspense>

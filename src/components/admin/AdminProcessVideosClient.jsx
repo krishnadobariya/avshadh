@@ -21,16 +21,17 @@ export function AdminProcessVideosClient({ videos = [], categories = [] }) {
 
   async function handleCreate(e) {
     e.preventDefault();
+    const form = e.currentTarget;
     setSaving(true);
-    const formData = new FormData(e.currentTarget);
+    const formData = new FormData(form);
     formData.set("sourceType", sourceType);
     formData.set(
       "isIllustrative",
-      e.currentTarget.isIllustrative.checked ? "true" : "false"
+      form.isIllustrative.checked ? "true" : "false"
     );
     formData.set(
       "isPublished",
-      e.currentTarget.isPublished.checked ? "true" : "false"
+      form.isPublished.checked ? "true" : "false"
     );
 
     const res = await createProcessVideoAction(formData);
@@ -42,7 +43,7 @@ export function AdminProcessVideosClient({ videos = [], categories = [] }) {
     }
 
     toast.success(res.message);
-    e.currentTarget.reset();
+    form.reset();
     router.refresh();
   }
 

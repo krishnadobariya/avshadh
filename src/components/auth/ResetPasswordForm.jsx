@@ -7,8 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { resetPasswordSchema } from "@/utils/validation";
 import { resetPasswordAction } from "@/actions/auth.actions";
-import { Button } from "@/components/ui/Button";
-import { Card, CardContent, CardHeader } from "@/components/ui/Card";
+import { AuthPaperCutShell } from "@/components/auth/AuthPaperCutShell";
 
 export function ResetPasswordForm() {
   const router = useRouter();
@@ -34,53 +33,67 @@ export function ResetPasswordForm() {
     router.refresh();
   }
 
+  const inputClass =
+    "w-full rounded-full border border-stone-300 bg-white px-5 py-3 text-sm text-[#183F20] placeholder:text-stone-400 transition-colors focus:border-[#183F20] focus:ring-2 focus:ring-[#183F20]/15 focus:outline-none";
+
   return (
-    <Card className="mx-auto max-w-md">
-      <CardHeader>
-        <h2 className="text-xl font-semibold text-[#183F20]">Choose New Password</h2>
-        <p className="text-sm text-stone-600">
-          Enter a new password for your AVSHDH ORGANICS account.
+    <AuthPaperCutShell>
+      <div className="mx-auto max-w-sm py-2">
+        <h1 className="font-serif text-3xl font-bold tracking-tight text-[#183F20]">
+          New password
+        </h1>
+        <p className="mt-1.5 text-xs text-stone-500">
+          Choose a strong password for your AVSHDH ORGANICS account.
         </p>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+
+        <form onSubmit={handleSubmit(onSubmit)} className="mt-7 space-y-4">
           {serverError ? (
-            <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">
+            <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs text-red-700">
               {serverError}
             </div>
           ) : null}
 
-          <div className="space-y-1">
-            <label className="text-sm font-medium text-stone-700">New Password</label>
+          <div className="space-y-1.5">
+            <label className="block pl-2 text-xs font-medium text-stone-600">
+              New Password
+            </label>
             <input
               type="password"
               {...register("password")}
               placeholder="Minimum 8 characters"
-              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-[#245C28] focus:outline-none"
+              className={inputClass}
             />
             {errors.password ? (
-              <p className="text-xs text-red-600">{errors.password.message}</p>
+              <p className="pl-2 text-xs text-red-600">{errors.password.message}</p>
             ) : null}
           </div>
 
-          <div className="space-y-1">
-            <label className="text-sm font-medium text-stone-700">Confirm Password</label>
+          <div className="space-y-1.5">
+            <label className="block pl-2 text-xs font-medium text-stone-600">
+              Confirm Password
+            </label>
             <input
               type="password"
               {...register("confirmPassword")}
               placeholder="Re-enter password"
-              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-[#245C28] focus:outline-none"
+              className={inputClass}
             />
             {errors.confirmPassword ? (
-              <p className="text-xs text-red-600">{errors.confirmPassword.message}</p>
+              <p className="pl-2 text-xs text-red-600">
+                {errors.confirmPassword.message}
+              </p>
             ) : null}
           </div>
 
-          <Button type="submit" className="w-full" disabled={isSubmitting}>
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full rounded-full bg-[#2E4836] py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#183F20] disabled:cursor-not-allowed disabled:opacity-60"
+          >
             {isSubmitting ? "Updating..." : "Update Password"}
-          </Button>
+          </button>
         </form>
-      </CardContent>
-    </Card>
+      </div>
+    </AuthPaperCutShell>
   );
 }

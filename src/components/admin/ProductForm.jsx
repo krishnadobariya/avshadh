@@ -81,7 +81,8 @@ export function ProductForm({ product = null, categories = [] }) {
 
   async function handleImageUpload(e) {
     e.preventDefault();
-    const formData = new FormData(e.currentTarget);
+    const formEl = e.currentTarget;
+    const formData = new FormData(formEl);
     formData.append("productId", product.id);
     const res = await addProductImageAction(formData);
     if (!res.ok) {
@@ -89,13 +90,14 @@ export function ProductForm({ product = null, categories = [] }) {
       return;
     }
     toast.success("Image added.");
-    e.currentTarget.reset();
+    formEl.reset();
     router.refresh();
   }
 
   async function handleDocumentUpload(e) {
     e.preventDefault();
-    const formData = new FormData(e.currentTarget);
+    const formEl = e.currentTarget;
+    const formData = new FormData(formEl);
     formData.append("productId", product.id);
     const res = await addProductDocumentAction(formData);
     if (!res.ok) {
@@ -103,7 +105,7 @@ export function ProductForm({ product = null, categories = [] }) {
       return;
     }
     toast.success("Document uploaded.");
-    e.currentTarget.reset();
+    formEl.reset();
     router.refresh();
   }
 

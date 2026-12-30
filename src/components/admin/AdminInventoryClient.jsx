@@ -24,8 +24,9 @@ export function AdminInventoryClient({ stock = [], movements = [], products = []
 
   async function handleAdjust(e) {
     e.preventDefault();
+    const form = e.currentTarget;
     setSaving(true);
-    const fd = new FormData(e.currentTarget);
+    const fd = new FormData(form);
     const res = await adjustInventoryAction({
       productId: fd.get("productId"),
       variantId: fd.get("variantId") || null,
@@ -43,7 +44,7 @@ export function AdminInventoryClient({ stock = [], movements = [], products = []
       return;
     }
     toast.success("Inventory updated.");
-    e.currentTarget.reset();
+    form.reset();
     setSelectedProductId("");
     router.refresh();
   }

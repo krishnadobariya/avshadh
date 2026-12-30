@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Geist, Geist_Mono, Playfair_Display } from "next/font/google";
 import { Toaster } from "sonner";
 import { siteConfig } from "@/config/site";
@@ -37,13 +38,20 @@ export default function RootLayout({ children }) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-white text-stone-900">
+      <body
+        suppressHydrationWarning
+        className="flex min-h-full flex-col bg-white text-stone-900"
+      >
         <OrganizationSchema />
         <WebSiteSchema />
-        <Navbar />
+        <Suspense fallback={<div className="h-[74px]" />}>
+          <Navbar />
+        </Suspense>
         <main className="flex-1">{children}</main>
-        <Footer />
-        <WhatsAppButton />
+        <Suspense fallback={null}>
+          <Footer />
+          <WhatsAppButton />
+        </Suspense>
         <Toaster position="top-right" richColors />
       </body>
     </html>

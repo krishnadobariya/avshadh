@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { requireAuth } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { formatCurrency, formatDate } from "@/utils/format";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Container } from "@/components/ui/Container";
@@ -10,38 +11,70 @@ import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
 import { EmptyState, LoadingState } from "@/components/ui/StateFeedback";
 import { ConfirmDeliveryButton } from "@/components/shop/ConfirmDeliveryButton";
+import { OrderSupportWidget } from "@/components/shop/OrderSupportWidget";
 
 export const metadata = {
   title: "Order Details",
 };
 
-async function OrderDetailContent({ paramsPromise }) {
-  const { id } = await paramsPromise;
-  const { user } = await requireAuth("/login");
-  const supabase = await createClient();
+async function OrderDetailContent({ paramsPromise, searchParamsPromise }) {
+  const [{ id }, searchParams] = await Promise.all([
+    paramsPromise,
+    searchParamsPromise,
+  ]);
+  const guestOrderNumber = searchParams?.order || "";
+  const { user } = await getCurrentUser();
 
-  const { data: order } = await supabase
-    .from("orders")
-    .select(
-      `
-      *,
-      order_items ( * ),
-      payments ( * ),
-      shipments ( * )
-    `
-    )
-    .eq("id", id)
-    .eq("user_id", user.id)
-    .maybeSingle();
+  let order = null;
+  if (user) {
+    const supabase = await createClient();
+    if (supabase) {
+      const { data } = await supabase
+        .from("orders")
+        .select(
+          `
+          *,
+          order_items ( * ),
+          payments ( * ),
+          shipments ( * )
+        `
+        )
+        .eq("id", id)
+        .eq("user_id", user.id)
+        .maybeSingle();
+      order = data;
+    }
+  } else if (guestOrderNumber) {
+    const admin = createAdminClient();
+    if (admin) {
+      const { data } = await admin
+        .from("orders")
+        .select(
+          `
+          *,
+          order_items ( * ),
+          payments ( * ),
+          shipments ( * )
+        `
+        )
+        .eq("id", id)
+        .eq("order_number", guestOrderNumber)
+        .is("user_id", null)
+        .maybeSingle();
+      order = data;
+    }
+  }
 
   if (!order) {
     return (
       <EmptyState
         title="Order not found"
-        description="This order does not exist or belongs to another account."
+        description="This order does not exist or requires signing in to view."
         action={
-          <Link href="/account/orders">
-            <Button variant="outline">Back to My Orders</Button>
+          <Link href={user ? "/account/orders" : "/products"}>
+            <Button variant="outline">
+              {user ? "Back to My Orders" : "Browse Products"}
+            </Button>
           </Link>
         }
       />
@@ -50,6 +83,17 @@ async function OrderDetailContent({ paramsPromise }) {
 
   const shipment = order.shipments?.[0] || null;
   const payment = order.payments?.[0] || null;
+  const adminClient = createAdminClient();
+  let supportTickets = [];
+  if (adminClient) {
+    const { data: ticketRows } = await adminClient
+      .from("order_support_tickets")
+      .select("*")
+      .eq("order_id", order.id)
+      .order("created_at", { ascending: false });
+    supportTickets = ticketRows || [];
+  }
+
   const addr = order.shipping_address || {};
 
   return (
@@ -97,7 +141,11 @@ async function OrderDetailContent({ paramsPromise }) {
                 </p>
                 <p>Carrier: {shipment.carrier || "Pending assignment"}</p>
                 <p>Tracking #: {shipment.tracking_number || "Pending"}</p>
-                {order.status !== "delivered" && order.status !== "cancelled" ? (
+                {["dispatched", "shipped", "in_transit", "out_for_delivery"].includes(
+                  String(shipment.status || "").toLowerCase()
+                ) &&
+                order.status !== "delivered" &&
+                order.status !== "cancelled" ? (
                   <div className="pt-2">
                     <ConfirmDeliveryButton orderId={order.id} />
                   </div>
@@ -161,11 +209,19 @@ async function OrderDetailContent({ paramsPromise }) {
           </div>
         </CardContent>
       </Card>
+
+      <OrderSupportWidget
+        orderId={order.id}
+        orderNumber={order.order_number}
+        defaultEmail={user?.email || order.customer_email || ""}
+        isAuthenticated={Boolean(user)}
+        tickets={supportTickets}
+      />
     </div>
   );
 }
 
-export default function OrderConfirmationPage({ params }) {
+export default function OrderConfirmationPage({ params, searchParams }) {
   return (
     <div>
       <PageHeader
@@ -175,7 +231,10 @@ export default function OrderConfirmationPage({ params }) {
       />
       <Container className="py-12">
         <Suspense fallback={<LoadingState label="Loading order details..." />}>
-          <OrderDetailContent paramsPromise={params} />
+          <OrderDetailContent
+            paramsPromise={params}
+            searchParamsPromise={searchParams}
+          />
         </Suspense>
       </Container>
     </div>

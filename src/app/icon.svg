@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#F7F7EF"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="12.5" stroke="#265319" stroke-opacity="0.18" stroke-width="2"/>
+  <!-- Avshdh Green Stylized A -->
+  <path d="M29.2 17L16.5 48H23.2L25.7 41.2H36.3L38.8 48H45.5L32.8 17H29.2ZM27.6 35.8L31 26.2L34.4 35.8H27.6Z" fill="#265319"/>
+  <!-- Avshdh Green Leaf Accent -->
+  <path d="M47.5 14C41.5 14.3 37.2 18.2 37 23.8C42.6 24 47.2 20.1 47.5 14Z" fill="#265319"/>
+</svg>

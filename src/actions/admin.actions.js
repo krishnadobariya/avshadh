@@ -4,11 +4,12 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole, USER_ROLES } from "@/lib/auth";
 import { actionError, actionSuccess } from "@/lib/errors";
-import { getEmailConfig, sendEmail } from "@/lib/email/resend";
+import { getEmailConfig, sendEmail } from "@/lib/email/mailer";
 import {
   adminLowStockTemplate,
   orderDeliveryTemplate,
   orderShipmentTemplate,
+  orderStatusUpdateTemplate,
 } from "@/lib/email/templates";
 
 export async function updateOrderStatusAction({
@@ -27,10 +28,12 @@ export async function updateOrderStatusAction({
     .from("orders")
     .update({ status, payment_status: paymentStatus })
     .eq("id", orderId)
-    .select("order_number, customer_email")
+    .select("id, order_number, customer_email")
     .single();
 
   if (orderErr) return actionError(orderErr);
+
+  let sentOrderEmail = false;
 
   if (shipmentStatus || carrier || trackingNumber) {
     const { data: existingShipment } = await supabase
@@ -62,17 +65,43 @@ export async function updateOrderStatusAction({
       await sendEmail({
         to: updatedOrder.customer_email,
         ...orderShipmentTemplate({
+          orderId: updatedOrder.id,
           orderNumber: updatedOrder.order_number,
           carrier,
           trackingNumber,
         }),
       });
+      sentOrderEmail = true;
     } else if (updatedOrder?.customer_email && shipmentStatus === "delivered") {
       await sendEmail({
         to: updatedOrder.customer_email,
-        ...orderDeliveryTemplate({ orderNumber: updatedOrder.order_number }),
+        ...orderDeliveryTemplate({
+          orderId: updatedOrder.id,
+          orderNumber: updatedOrder.order_number,
+        }),
       });
+      sentOrderEmail = true;
     }
+  }
+
+  if (!sentOrderEmail && updatedOrder?.customer_email && status) {
+    const template =
+      status === "delivered"
+        ? orderDeliveryTemplate({
+            orderId: updatedOrder.id,
+            orderNumber: updatedOrder.order_number,
+          })
+        : orderStatusUpdateTemplate({
+            orderId: updatedOrder.id,
+            orderNumber: updatedOrder.order_number,
+            status,
+            paymentStatus,
+          });
+
+    await sendEmail({
+      to: updatedOrder.customer_email,
+      ...template,
+    });
   }
 
   revalidatePath("/admin/orders");
@@ -275,6 +304,9 @@ export async function upsertSiteSettingAction({ settingKey, settingValue, isPubl
 
   if (error) return actionError(error);
   revalidatePath("/admin/content");
+  revalidatePath("/admin/shipping");
+  revalidatePath("/checkout");
+  revalidatePath("/cart");
   revalidatePath("/contact");
   return actionSuccess(null, "Setting saved.");
 }

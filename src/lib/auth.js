@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
 export const USER_ROLES = {
@@ -12,6 +13,7 @@ export const USER_ROLES = {
  * Returns { user: null, profile: null, isConfigured } if not signed in or unconfigured.
  */
 export async function getCurrentUser() {
+  await connection();
   const supabase = await createClient();
   if (!supabase) {
     return { user: null, profile: null, isConfigured: false };

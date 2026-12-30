@@ -1,7 +1,8 @@
 import { Suspense } from "react";
+import Link from "next/link";
+import { ArrowLeft, MapPin } from "lucide-react";
 import { requireAuth } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { PageHeader } from "@/components/layout/PageHeader";
 import { Container } from "@/components/ui/Container";
 import { LoadingState } from "@/components/ui/StateFeedback";
 import { AddressBookClient } from "@/components/shop/AddressBookClient";
@@ -11,7 +12,7 @@ export const metadata = {
 };
 
 async function AddressesLoader() {
-  const { user } = await requireAuth("/login");
+  const { user, profile } = await requireAuth("/login");
   const supabase = await createClient();
   const { data } = await supabase
     .from("customer_addresses")
@@ -19,18 +20,43 @@ async function AddressesLoader() {
     .eq("user_id", user.id)
     .order("is_default", { ascending: false });
 
-  return <AddressBookClient addresses={data || []} />;
+  return <AddressBookClient addresses={data || []} userProfile={profile} />;
 }
 
 export default function AccountAddressesPage() {
   return (
-    <div>
-      <PageHeader
-        badge="Address Book"
-        title="My Shipping Addresses"
-        description="Manage saved delivery addresses for faster domestic checkout."
-      />
-      <Container className="py-12">
+    <div className="bg-white py-10 sm:py-14">
+      <Container className="space-y-8">
+        {/* Deep-Forest Header Banner matching Account Dashboard */}
+        <div className="relative overflow-hidden rounded-[2rem] bg-[#183F20] p-7 text-white shadow-lg sm:p-9">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-20 -right-20 h-64 w-64 rounded-full bg-[#E2B448]/15 blur-3xl"
+          />
+          <div className="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E2B448]/35 bg-white/10 px-3 py-0.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#E2B448]">
+                <MapPin className="h-3 w-3" />
+                Address Book
+              </span>
+              <h1 className="mt-2 font-serif text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                My Shipping Addresses
+              </h1>
+              <p className="mt-1 text-xs text-[#F7F7EF]/80 sm:text-sm">
+                Save your home or business delivery addresses for faster checkout.
+              </p>
+            </div>
+
+            <Link
+              href="/account"
+              className="inline-flex items-center gap-2 self-start rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-white hover:text-[#183F20] sm:self-center"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Back to Account
+            </Link>
+          </div>
+        </div>
+
         <Suspense fallback={<LoadingState label="Loading addresses..." />}>
           <AddressesLoader />
         </Suspense>

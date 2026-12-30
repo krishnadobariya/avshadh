@@ -1,10 +1,10 @@
+import { Suspense } from "react";
 import { HeroBanner } from "@/components/home/HeroBanner";
 import { CompanyIntro } from "@/components/home/CompanyIntro";
 import { ProductCategoriesSection } from "@/components/home/ProductCategoriesSection";
 import { IngredientShowcaseSection } from "@/components/home/IngredientShowcaseSection";
 import { FeaturedProductsSection } from "@/components/home/FeaturedProductsSection";
 import { ChannelsSection } from "@/components/home/ChannelsSection";
-import { ProcessAndQualitySection } from "@/components/home/ProcessAndQualitySection";
 import { IndustriesAndTestimonialsSection } from "@/components/home/IndustriesAndTestimonialsSection";
 import { buildPageMetadata } from "@/lib/seo";
 
@@ -23,10 +23,11 @@ export default function HomePage() {
       <HeroBanner />
       <CompanyIntro />
       <IngredientShowcaseSection />
-      <ProductCategoriesSection />
+      <Suspense fallback={<div className="bg-white py-16 sm:py-20" />}>
+        <ProductCategoriesSection />
+      </Suspense>
       <FeaturedProductsSection />
       <ChannelsSection />
-      <ProcessAndQualitySection />
       <IndustriesAndTestimonialsSection />
     </div>
   );

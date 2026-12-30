@@ -1,16 +1,24 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { connection } from "next/server";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Container } from "@/components/ui/Container";
 import { LoadingState } from "@/components/ui/StateFeedback";
 import { ProductGrid } from "@/components/products/ProductGrid";
 import { getCategories, getProducts } from "@/services/products.service";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "Shop Online",
-};
+export async function generateMetadata() {
+  return buildPageMetadata({
+    path: "/shop",
+    title: "Shop Online",
+    description:
+      "Buy organic dehydrated vegetable powders, fruit powders, and spice powders online from AVSHDH ORGANICS.",
+  });
+}
 
 async function RetailCatalog({ searchParamsPromise }) {
+  await connection();
   const params = await searchParamsPromise;
   const search = params?.q || "";
   const categorySlug = params?.category || "";

@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { AppError, normalizeError } from "@/lib/errors";
 import { ENQUIRY_STATUS } from "@/config/constants";
 
@@ -73,14 +74,23 @@ export async function getWholesaleEnquiries() {
 }
 
 export async function getEnquiryByIdAdmin(id) {
-  const supabase = await createClient();
+  const admin = createAdminClient();
+  const supabase = admin || (await createClient());
   if (!supabase) return { data: null, error: null, isConfigured: false };
 
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from("enquiries")
-    .select("*, quotations ( *, quotation_items ( * ) )")
+    .select("*, quotations ( *, quotation_items ( * ), quotation_messages ( * ) )")
     .eq("id", id)
     .maybeSingle();
+
+  if (error && String(error.message || "").includes("quotation_messages")) {
+    ({ data, error } = await supabase
+      .from("enquiries")
+      .select("*, quotations ( *, quotation_items ( * ) )")
+      .eq("id", id)
+      .maybeSingle());
+  }
 
   if (error) return { data: null, error: normalizeError(error), isConfigured: true };
   return { data: data || null, error: null, isConfigured: true };
@@ -100,15 +110,35 @@ export async function getBuyerEnquiries(userId) {
   return { data: data || [], error: null };
 }
 
-export async function getBuyerQuotations(userId) {
-  const supabase = await createClient();
+export async function getBuyerQuotations(userId, userEmail = "") {
+  const admin = createAdminClient();
+  const supabase = admin || (await createClient());
   if (!supabase) return { data: [], error: null };
 
-  const { data, error } = await supabase
-    .from("quotations")
-    .select("*, quotation_items ( * )")
-    .eq("user_id", userId)
-    .order("created_at", { ascending: false });
+  const buildQuery = (withMessages) => {
+    let query = supabase
+      .from("quotations")
+      .select(
+        withMessages
+          ? "*, quotation_items ( * ), quotation_messages ( * )"
+          : "*, quotation_items ( * )"
+      )
+      .order("created_at", { ascending: false });
+
+    if (userId && userEmail) {
+      query = query.or(`user_id.eq.${userId},buyer_email.ilike.${userEmail}`);
+    } else if (userId) {
+      query = query.eq("user_id", userId);
+    } else if (userEmail) {
+      query = query.ilike("buyer_email", userEmail);
+    }
+    return query;
+  };
+
+  let { data, error } = await buildQuery(true);
+  if (error && String(error.message || "").includes("quotation_messages")) {
+    ({ data, error } = await buildQuery(false));
+  }
 
   if (error) return { data: [], error: normalizeError(error) };
   return { data: data || [], error: null };

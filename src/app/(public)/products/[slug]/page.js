@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { connection } from "next/server";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/StateFeedback";
@@ -9,6 +10,8 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { ProductSchema } from "@/components/seo/JsonLd";
 import { buildPageMetadata, getPublicProductMetaBySlug } from "@/lib/seo";
 import { getProductBySlug, getProducts } from "@/services/products.service";
+import { getCurrentUser } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -36,9 +39,10 @@ export async function generateMetadata({ params }) {
 }
 
 async function ProductPageContent({ paramsPromise }) {
+  await connection();
   const { slug } = await paramsPromise;
-  const [{ data: product, error, isConfigured }, { data: allProducts }] =
-    await Promise.all([getProductBySlug(slug), getProducts()]);
+  const [{ data: product, error, isConfigured }, { data: allProducts }, { user }] =
+    await Promise.all([getProductBySlug(slug), getProducts(), getCurrentUser()]);
 
   if (!isConfigured) {
     return (
@@ -90,11 +94,25 @@ async function ProductPageContent({ paramsPromise }) {
     { label: product.name, href: `/products/${product.slug}` },
   ];
 
+  let isWishlisted = false;
+  if (user && product?.id) {
+    const supabase = await createClient();
+    if (supabase) {
+      const { data: wishRow } = await supabase
+        .from("wishlists")
+        .select("id")
+        .eq("user_id", user.id)
+        .eq("product_id", product.id)
+        .maybeSingle();
+      isWishlisted = Boolean(wishRow);
+    }
+  }
+
   return (
     <div className="space-y-14">
       <ProductSchema product={product} />
       <Breadcrumbs items={breadcrumbs} />
-      <ProductDetailClient product={product} />
+      <ProductDetailClient product={product} initialWishlisted={isWishlisted} />
 
       {related.length > 0 ? (
         <section className="border-t border-stone-200 pt-10">

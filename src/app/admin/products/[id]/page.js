@@ -1,8 +1,9 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import Link from "next/link";
+import { Edit } from "lucide-react";
 import { EmptyState, LoadingState } from "@/components/ui/StateFeedback";
 import { ProductForm } from "@/components/admin/ProductForm";
+import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { getCategories, getProductByIdAdmin } from "@/services/products.service";
 
 export const metadata = {
@@ -31,13 +32,15 @@ async function EditProductContent({ paramsPromise }) {
 
 export default function EditAdminProductPage({ params }) {
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-[#183F20]">Edit Product</h1>
-        <Link href="/admin/products" className="text-sm font-medium text-[#245C28] hover:underline">
-          ← Back to Products
-        </Link>
-      </div>
+    <div className="space-y-8">
+      <AdminPageHeader
+        badge="Catalog"
+        title="Edit Product"
+        description="Update product details, pricing variants, images, and export specifications."
+        icon={Edit}
+        backHref="/admin/products"
+        backLabel="Back to Products"
+      />
       <Suspense fallback={<LoadingState label="Loading product..." />}>
         <EditProductContent paramsPromise={params} />
       </Suspense>

@@ -1,22 +1,26 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
+import { ShoppingCart } from "lucide-react";
 import { getAdminOrders } from "@/services/admin.service";
 import { LoadingState } from "@/components/ui/StateFeedback";
 import { AdminOrdersClient } from "@/components/admin/AdminOrdersClient";
+import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 
 async function AdminOrdersContent() {
+  await connection();
   const { data } = await getAdminOrders();
   return <AdminOrdersClient orders={data} />;
 }
 
 export default function AdminOrdersPage() {
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-[#183F20]">Order Management</h1>
-        <p className="text-sm text-stone-600">
-          Manage retail B2C and wholesale B2B orders, payment statuses, and shipment tracking.
-        </p>
-      </div>
+    <div className="space-y-8">
+      <AdminPageHeader
+        badge="Fulfillment"
+        title="Order Management"
+        description="Manage retail B2C and wholesale B2B orders, payment statuses, and shipment tracking."
+        icon={ShoppingCart}
+      />
       <Suspense fallback={<LoadingState label="Loading orders..." />}>
         <AdminOrdersContent />
       </Suspense>

@@ -43,3 +43,118 @@ body {
 .animate-orbit-slow {
   animation: spin-slow 48s linear infinite;
 }
+
+@keyframes orbital-ring-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes float-badge {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes hero-fade-in {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-orbital-ring {
+  animation: orbital-ring-spin 36s linear infinite;
+}
+
+.animate-float-badge {
+  animation: float-badge 4.5s ease-in-out infinite;
+}
+
+.animate-hero-fade {
+  animation: hero-fade-in 0.55s ease-out both;
+}
+
+@keyframes orbit-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbit-ccw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+.animate-orbit-cw {
+  animation: orbit-cw 42s linear infinite;
+}
+
+.animate-orbit-ccw {
+  animation: orbit-ccw 42s linear infinite;
+}
+
+@keyframes bg-drift {
+  0%,
+  100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  33% {
+    transform: translate(45px, -28px) scale(1.06);
+  }
+  66% {
+    transform: translate(-32px, 22px) scale(0.96);
+  }
+}
+
+@keyframes bg-drift-reverse {
+  0%,
+  100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  33% {
+    transform: translate(-40px, 26px) scale(1.05);
+  }
+  66% {
+    transform: translate(35px, -20px) scale(0.95);
+  }
+}
+
+.animate-bg-drift {
+  animation: bg-drift 14s ease-in-out infinite;
+}
+
+.animate-bg-drift-reverse {
+  animation: bg-drift-reverse 16s ease-in-out infinite;
+}
+
+@keyframes dash-flow {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -120;
+  }
+}
+
+.animate-dash-flow {
+  animation: dash-flow 4s linear infinite;
+}
