@@ -9,7 +9,6 @@ import { getCategories, getProducts } from "@/services/products.service";
 import { buildPageMetadata } from "@/lib/seo";
 
 export async function generateMetadata() {
-  "use cache";
   return buildPageMetadata({
     path: "/shop",
     title: "Shop Online",

@@ -9,7 +9,6 @@ import { IndustriesAndTestimonialsSection } from "@/components/home/IndustriesAn
 import { buildPageMetadata } from "@/lib/seo";
 
 export async function generateMetadata() {
-  "use cache";
   return buildPageMetadata({
     path: "/",
     title: "AVSHDH ORGANICS | DDGS, Dehydrated Powders & Organic Ingredients",

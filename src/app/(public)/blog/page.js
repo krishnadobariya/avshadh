@@ -8,7 +8,6 @@ import { getPublishedBlogPosts } from "@/services/blog.service";
 import { buildPageMetadata } from "@/lib/seo";
 
 export async function generateMetadata() {
-  "use cache";
   return buildPageMetadata({
     path: "/blog",
     title: "Knowledge & Product Awareness Blog",

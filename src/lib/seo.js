@@ -1,4 +1,3 @@
-import { cacheLife } from "next/cache";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseConfig } from "@/lib/env";
 import { siteConfig } from "@/config/site";
@@ -23,9 +22,6 @@ export async function buildPageMetadata({
   image = "/images/hero-ingredients.jpg",
   type = "website",
 }) {
-  "use cache";
-  cacheLife("minutes");
-
   let override = null;
   try {
     const supabase = getPublicClient();
@@ -78,9 +74,6 @@ export async function buildPageMetadata({
 }
 
 export async function getPublicProductMetaBySlug(slug) {
-  "use cache";
-  cacheLife("minutes");
-
   const supabase = getPublicClient();
   if (!supabase || !slug) return null;
   const { data } = await supabase

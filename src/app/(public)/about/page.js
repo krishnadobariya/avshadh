@@ -4,7 +4,6 @@ import { Container } from "@/components/ui/Container";
 import { buildPageMetadata } from "@/lib/seo";
 
 export async function generateMetadata() {
-  "use cache";
   return buildPageMetadata({
     path: "/about",
     title: "About Us",
