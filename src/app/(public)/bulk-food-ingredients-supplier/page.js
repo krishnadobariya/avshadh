@@ -5,6 +5,7 @@ import { SeoLandingPage } from "@/components/seo/SeoLandingPage";
 const page = SEO_LANDING_PAGES["bulk-food-ingredients-supplier"];
 
 export async function generateMetadata() {
+  "use cache";
   return buildPageMetadata({
     path: page.path,
     title: page.metaTitle,

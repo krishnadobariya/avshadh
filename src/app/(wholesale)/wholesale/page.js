@@ -21,6 +21,7 @@ import { AVSHDH_PRODUCT_RANGE } from "@/config/product-catalog";
 import { buildPageMetadata } from "@/lib/seo";
 
 export async function generateMetadata() {
+  "use cache";
   return buildPageMetadata({
     path: "/wholesale",
     title: "Global Export & Bulk Supply",

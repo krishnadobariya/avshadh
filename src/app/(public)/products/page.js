@@ -14,6 +14,7 @@ import { createClient } from "@/lib/supabase/server";
 import { AVSHDH_PRODUCT_RANGE } from "@/config/product-catalog";
 
 export async function generateMetadata() {
+  "use cache";
   return buildPageMetadata({
     path: "/products",
     title: "Agricultural, Dehydrated Powders & DDGS Products",

@@ -12,6 +12,7 @@ import { siteConfig } from "@/config/site";
 import { buildPageMetadata } from "@/lib/seo";
 
 export async function generateMetadata() {
+  "use cache";
   return buildPageMetadata({
     path: "/contact",
     title: "Contact Us",
