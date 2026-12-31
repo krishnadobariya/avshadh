@@ -147,7 +147,8 @@ export default function ProductsPage() {
               <p>
                 Through gentle dehydration, spray-drying, and fine milling, we
                 convert fresh harvests into shelf-stable, aromatic powders for
-                food brands, retail kitchens, and global importers.
+                food manufacturers, cosmetic &amp; pharmaceutical companies,
+                nutraceuticals, and hotels.
               </p>
             </div>
           </div>
@@ -295,15 +296,15 @@ export default function ProductsPage() {
             </div>
 
             <div className="mx-auto flex max-w-md items-center justify-between border-y border-[#183F20]/15 py-2.5 text-[11px] font-bold uppercase tracking-wider text-[#245C28]">
-              <span>Corn DDGS</span>
-              <span>Rice DDGS</span>
+              <span>Animal Feed DDGS</span>
+              <span>High Protein</span>
               <span>50 kg PP &amp; Bulk</span>
             </div>
 
             <p className="mx-auto mt-4 max-w-lg text-xs leading-relaxed text-stone-700 sm:text-sm">
-              AVSHDH ORGANICS supplies high-protein, golden Corn DDGS and Rice
-              DDGS with balanced moisture and digestible fiber—trusted by dairy
-              farms, cattle feed mills, poultry, and aquaculture buyers.
+              AVSHDH ORGANICS supplies high-protein, golden DDGS with balanced
+              moisture and digestible fiber—trusted by dairy farms, cattle feed
+              mills, poultry, and aquaculture buyers.
             </p>
 
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -315,7 +316,7 @@ export default function ProductsPage() {
                 <ArrowRight className="h-3.5 w-3.5 text-[#E2B448]" />
               </Link>
               <Link
-                href="/wholesale?product=Corn%20DDGS#quote-form"
+                href="/wholesale?product=DDGS#quote-form"
                 className="inline-flex items-center gap-2 rounded-full border border-[#183F20] px-6 py-2.5 text-xs font-bold text-[#183F20] transition-colors hover:bg-[#183F20] hover:text-white"
               >
                 Request Cattle Feed Quote

@@ -6,19 +6,19 @@ const CATEGORY_PROFILES = {
     moisture: "< 6.0% Max",
     purity: "100% Pure · No Artificial Colors or Preservatives",
     packaging:
-      "B2B Bulk: 25 kg multi-wall kraft paper bags with food-grade LDPE inner liner.\nB2C Retail: 250g, 500g & 1 kg resealable food-grade pouches (custom OEM available).",
+      "Bulk Supply: 25 kg multi-wall kraft paper bags with food-grade LDPE inner liner.\nCustom OEM / Export: Palletized bulk sacks and custom industrial pack sizes available.",
     applications: [
       {
-        title: "Spice Blends & Masalas",
-        desc: "Delivers uniform pungency, aroma, and free-flowing dispersion in dry seasoning mixes and curry blends.",
+        title: "Food Manufacturers & Spice Blends",
+        desc: "Delivers uniform pungency, aroma, and free-flowing dispersion in dry seasoning mixes, snacks, and curry blends.",
       },
       {
         title: "Sauces, Gravies & Ready-to-Eat",
-        desc: "Rehydrates rapidly in soups, marinades, dips, snacks, and instant food formulations with zero peeling waste.",
+        desc: "Rehydrates rapidly in soups, marinades, dips, and instant food formulations with zero peeling waste.",
       },
       {
-        title: "HoReCa & Household Kitchens",
-        desc: "Consistent year-round flavor and extended ambient shelf stability for commercial kitchens and home cooking.",
+        title: "Hotels, Catering & Nutraceuticals",
+        desc: "Consistent year-round flavor, aroma, and extended shelf stability for commercial hotels and herbal/nutraceutical blends.",
       },
     ],
     qualityPoints: [
@@ -51,19 +51,19 @@ const CATEGORY_PROFILES = {
     moisture: "< 5.0% Max",
     purity: "Natural Fruit & Botanical Solids · Clean Label",
     packaging:
-      "B2B Bulk: 20–25 kg HDPE drums or multi-wall kraft bags with moisture-barrier inner liner.\nB2C Retail: 250g, 500g & 1 kg airtight resealable pouches.",
+      "Bulk Supply: 20–25 kg HDPE drums or multi-wall kraft bags with moisture-barrier inner liner.\nCustom Export: Moisture-proof bulk drums and custom OEM packaging available.",
     applications: [
       {
-        title: "Beverages & Instant Mixes",
-        desc: "High solubility and vibrant natural fruit tang for premixes, smoothies, flavored teas, and health drinks.",
+        title: "Food, Beverage & Instant Mixes",
+        desc: "High solubility and vibrant natural fruit notes for food manufacturers, premixes, smoothies, and flavored drinks.",
       },
       {
-        title: "Bakery, Confectionery & Dairy",
-        desc: "Adds natural fruit notes, color, and acidity to frostings, yogurts, ice creams, candies, and nutrition bars.",
+        title: "Cosmetics & Personal Care",
+        desc: "Natural vitamin-rich botanical and fruit extracts suited for face masks, cleansers, scrubs, and herbal skincare.",
       },
       {
-        title: "Ayurvedic & Nutraceutical Blends",
-        desc: "Retains key phytonutrients and vitamin C profiles suited for wellness formulations and herbal supplements.",
+        title: "Pharmaceutical & Nutraceutical Blends",
+        desc: "Retains key phytonutrients and vitamin profiles suited for wellness formulations, tablets, and herbal supplements.",
       },
     ],
     qualityPoints: [
@@ -96,19 +96,19 @@ const CATEGORY_PROFILES = {
     moisture: "< 6.5% Max",
     purity: "100% Pure Plant Origin · Clean & Unadulterated",
     packaging:
-      "B2B Bulk: 25 kg multi-wall kraft bags with food-grade inner liner.\nB2C Retail: 250g, 500g & 1 kg resealable pouches.",
+      "Bulk Supply: 25 kg multi-wall kraft bags with food-grade inner liner.\nCustom Export: Palletized bulk sacks and industrial OEM packs available.",
     applications: [
       {
-        title: "Health Foods & Smoothies",
-        desc: "Nutrient-dense plant powder ideal for superfood blends, green smoothies, baby food, and daily nutrition.",
+        title: "Food Manufacturers & Bakery",
+        desc: "Natural thickening, binding, and fiber enrichment for breads, baby foods, soups, and savory snacks.",
       },
       {
-        title: "Bakery & Gluten-Free Premixes",
-        desc: "Natural thickening, binding, and fiber enrichment for breads, pancakes, soups, and savory snacks.",
+        title: "Cosmetic & Herbal Formulations",
+        desc: "Fine, pure plant powders widely used in natural skincare, hair care, and herbal cosmetic formulations.",
       },
       {
-        title: "Nutraceuticals & Herbal Formulations",
-        desc: "Finely milled from shade-dried leaves and selected roots to preserve natural chlorophyll, minerals, and starch.",
+        title: "Pharmaceutical & Nutraceuticals",
+        desc: "Nutrient-dense leaf and root powders preserving natural chlorophyll, minerals, and resistant starch for supplements.",
       },
     ],
     qualityPoints: [
@@ -153,11 +153,11 @@ export function getEnrichedProductDetails(product) {
 
   const summary =
     product?.short_description ||
-    `Pure ${product?.name || "organic ingredient"} processed from ${freshSource.toLowerCase()} into ${convertedForm.toLowerCase()} for B2B food manufacturing, export, and retail kitchens.`;
+    `Pure ${product?.name || "organic ingredient"} processed from ${freshSource.toLowerCase()} into ${convertedForm.toLowerCase()} for food manufacturers, cosmetic, pharmaceutical & nutraceutical companies, and hotels.`;
 
   const description =
     product?.description ||
-    `${product?.name || "This ingredient"} by AVSHDH ORGANICS is sourced from vetted partner processors and converted from ${freshSource.toLowerCase()} into ${convertedForm.toLowerCase()}. Designed for consistent aroma, color, and flowability, it serves both commercial food formulators (25 kg bulk bags) and everyday kitchens (resealable retail pouches).`;
+    `${product?.name || "This ingredient"} by AVSHDH ORGANICS is sourced from vetted partner processors and converted from ${freshSource.toLowerCase()} into ${convertedForm.toLowerCase()}. Designed for consistent aroma, color, and flowability, it serves food manufacturers, cosmetic brands, pharmaceutical & nutraceutical companies, and hotels in 25 kg bulk bags.`;
 
   const specs = [
     { id: "spec-source", spec_key: "Raw Material Source", spec_value: freshSource, unit: "" },

@@ -16,9 +16,9 @@ const INGREDIENTS = [
     id: "onion",
     icon: Layers,
     name: "Onion Powder",
-    spec: "80–100 Mesh · 25 kg & Retail",
+    spec: "80–100 Mesh · 25 kg Bulk",
     description:
-      "Fine dehydrated red and white onion powder with natural aroma for spice blends, sauces, and home kitchens.",
+      "Fine dehydrated red and white onion powder with natural aroma for food manufacturers, spice blends, sauces, and hotels.",
     href: "/onion-powder-supplier",
   },
   {
@@ -36,7 +36,7 @@ const INGREDIENTS = [
     name: "Garlic Powder",
     spec: "80–100 Mesh · Pure Clove",
     description:
-      "Uniformly milled garlic powder suited for dry rubs, marinades, instant noodles, and everyday household cooking.",
+      "Uniformly milled garlic powder suited for food manufacturers, dry rubs, marinades, instant noodles, and commercial catering.",
     href: "/garlic-powder-supplier",
   },
   {
@@ -68,16 +68,16 @@ export function IngredientShowcaseSection() {
 
           <div className="max-w-md lg:text-right">
             <p className="text-sm leading-relaxed text-stone-600">
-              From high-protein DDGS to finely milled vegetable powders, we
-              deliver clean, batch-checked ingredients in bulk wholesale bags
-              and home kitchen packs.
+              From high-protein DDGS to finely milled vegetable &amp; botanical
+              powders, we supply food manufacturers, cosmetic brands,
+              pharmaceutical &amp; nutraceutical companies, and hotels.
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-4 lg:justify-end">
               <Link
                 href="/wholesale#quote-form"
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-[#245C28] hover:underline"
               >
-                Request B2B Quote
+                Request Bulk Quote
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
               <Link

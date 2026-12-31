@@ -12,7 +12,7 @@ export function ChannelsSection() {
             Supply Channels
           </p>
           <h2 className="mt-2 font-serif text-3xl font-bold tracking-tight text-[#183F20] sm:text-4xl">
-            Order in Bulk or for Your Home Kitchen
+            Bulk Supply for Industry &amp; Global Export
           </h2>
         </div>
 

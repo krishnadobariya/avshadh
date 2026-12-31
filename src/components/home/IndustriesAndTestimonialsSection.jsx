@@ -18,8 +18,8 @@ import { siteConfig } from "@/config/site";
 const INDUSTRIES = [
   {
     icon: UtensilsCrossed,
-    title: "Food & Seasoning",
-    text: "Snack seasonings, spice blends, instant mixes, and sauces.",
+    title: "Food Manufacturers",
+    text: "Snack seasonings, spice blends, sauces, and ready-to-eat food processors.",
     image: "/images/hero-ingredients.jpg",
     imgPos: "object-center",
     href: "/vegetable-powder-supplier",
@@ -27,26 +27,26 @@ const INDUSTRIES = [
   {
     icon: Wheat,
     title: "Animal Feed & DDGS",
-    text: "High-protein corn and rice DDGS for dairy, poultry, and aqua feed.",
+    text: "High-protein corn and rice DDGS for dairy, poultry, and aqua feed mills.",
     image: "/images/wholesale-packaging.jpg",
     imgPos: "object-left",
     href: "/ddgs-supplier",
   },
   {
     icon: PackageCheck,
-    title: "HoReCa & Importers",
-    text: "Bulk 25–50 kg sacks and export-ready container shipments.",
+    title: "Hotels & Catering (HoReCa)",
+    text: "Bulk 25–50 kg sacks for hotels, commercial catering, and global importers.",
     image: "/images/process-dehydration.jpg",
     imgPos: "object-center",
     href: "/wholesale",
   },
   {
-    icon: ShoppingBag,
-    title: "Retail & Kitchens",
-    text: "Resealable home packs of pure onion, tomato, garlic, and ginger.",
+    icon: Leaf,
+    title: "Cosmetic, Pharma & Nutraceuticals",
+    text: "Pure botanical, fruit, and herbal powders for cosmetic, pharmaceutical, and nutraceutical companies.",
     image: "/images/hero-ingredients.jpg",
     imgPos: "object-[75%_35%]",
-    href: "/shop",
+    href: "/products",
   },
 ];
 
@@ -68,7 +68,7 @@ const FEEDBACK_ITEMS = [
   {
     icon: ShoppingBag,
     role: "Retail Customer",
-    category: "Home Kitchen Packs",
+    category: "Cosmetic, Pharma & Nutraceuticals",
     quote:
       "Clean, convenient vegetable powders that save prep time without losing natural flavor.",
   },

@@ -37,9 +37,9 @@ const PROCESS_STEPS = [
   },
   {
     step: "4",
-    title: "Bulk & Retail Dispatch",
+    title: "Bulk & Export Dispatch",
     description:
-      "Packed in moisture-proof 25–50 kg export sacks and sealed home kitchen packs.",
+      "Packed in moisture-proof 25–50 kg export sacks and food-grade multi-wall bags.",
     image: "/images/wholesale-packaging.jpg",
     imgPos: "object-center",
     offset: "lg:mt-0",

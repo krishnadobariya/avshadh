@@ -32,16 +32,16 @@ export function CompanyIntro() {
               About AVSHDH ORGANICS
             </p>
             <h2 className="font-serif text-3xl font-bold leading-tight tracking-tight text-[#183F20] sm:text-4xl">
-              Trusted Supply for Food Brands, Cattle Feed &amp; Home Kitchens.
+              Trusted Supply for Food Manufacturers, Pharma, Cosmetics, Hotels &amp; Cattle Feed.
             </h2>
           </div>
 
           <div className="lg:col-span-5 lg:col-start-8">
             <p className="text-sm leading-relaxed text-stone-600">
-              We supply pure dehydrated onion, tomato, garlic, and ginger
-              powders along with high-protein corn and rice DDGS sourced from
-              trusted Indian farms. Every order is checked for moisture and
-              packed cleanly for wholesale or home use.
+              We supply pure dehydrated onion, tomato, garlic, ginger, fruit,
+              and botanical powders along with high-protein corn and rice DDGS
+              for food manufacturers, cosmetic brands, pharmaceutical &amp;
+              nutraceutical companies, hotels, and feed mills.
             </p>
             <Link
               href="/about"
@@ -118,12 +118,12 @@ export function CompanyIntro() {
                 25–50 kg
               </p>
               <p className="mt-1 text-xs font-semibold text-stone-700">
-                Bulk &amp; Retail Packs
+                Bulk &amp; Export Sacks
               </p>
             </div>
             <p className="relative z-10 text-xs leading-relaxed text-stone-700">
-              Moisture-proof bulk bags for wholesale buyers, plus smaller packs
-              for everyday kitchens.
+              Moisture-proof bulk bags for food, cosmetic, pharmaceutical,
+              nutraceutical, and hotel buyers.
             </p>
           </div>
 

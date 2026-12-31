@@ -27,7 +27,7 @@ export function Footer() {
 
       <Container className="relative z-10 pt-10 sm:pt-12">
         {/* Top Architectural Brand + Quick CTA Strip */}
-        <div className="flex flex-col justify-between gap-6 border-b border-white/15 pb-8 lg:flex-row lg:items-center">
+        <div className="flex flex-col justify-between gap-6 pb-8 lg:flex-row lg:items-center">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
             <Link
               href="/"
@@ -54,10 +54,10 @@ export function Footer() {
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
             <Link
-              href="/products#full-range"
+              href="/wholesale#quote-form"
               className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-2.5 text-xs font-semibold text-white backdrop-blur-xs transition-colors hover:bg-white hover:text-[#183F20]"
             >
-              Shop Online
+              Send Enquiry
             </Link>
           </div>
         </div>
@@ -152,8 +152,8 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/shop" className="transition-colors hover:text-white">
-                  Shop Retail Packs
+                <Link href="/wholesale" className="transition-colors hover:text-white">
+                  Global Export
                 </Link>
               </li>
             </ul>
@@ -192,10 +192,10 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Subtle Architectural Brand Wordmark */}
+        {/* Subtle Architectural Brand Wordmark Behind Content */}
         <div
           aria-hidden="true"
-          className="select-none overflow-hidden pt-2 text-center font-serif text-[10vw] font-bold leading-none tracking-tight text-white/[0.05] lg:text-[7.5vw]"
+          className="pointer-events-none absolute inset-0 z-0 flex select-none items-center justify-center overflow-hidden text-center font-serif text-[10vw] font-bold leading-none tracking-tight text-white/[0.04] lg:text-[7.5vw]"
         >
           AVSHDH ORGANICS
         </div>
@@ -222,8 +222,8 @@ export function Footer() {
               <Globe className="h-3.5 w-3.5" />
             </Link>
             <Link
-              href="/shop"
-              aria-label="Retail Shop"
+              href="/products"
+              aria-label="All Products"
               className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:bg-[#E2B448] hover:text-[#183F20]"
             >
               <ShoppingBag className="h-3.5 w-3.5" />
