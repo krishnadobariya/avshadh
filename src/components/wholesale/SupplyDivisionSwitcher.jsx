@@ -1,12 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Leaf, PackageCheck, Wheat } from "lucide-react";
 
 export function SupplyDivisionSwitcher({ products = [] }) {
-  const [activeTab, setActiveTab] = useState("ddgs");
-
   const catalog = Array.isArray(products) ? products : [];
 
   const powderProducts = catalog.filter(
@@ -18,66 +15,51 @@ export function SupplyDivisionSwitcher({ products = [] }) {
 
   return (
     <div className="space-y-8">
-      {/* Header + Interactive Division Pill Switcher */}
-      <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+      {/* Header */}
+      <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#245C28]">
-            Select Supply Division
+            Supply Divisions
           </p>
           <h2 className="mt-1.5 font-serif text-3xl font-bold text-[#183F20] sm:text-4xl">
-            Cattle Feed (DDGS) or{" "}
+            Cattle Feed (DDGS) &amp;{" "}
             <span className="text-[#245C28]">Dehydrated Powders</span>
           </h2>
         </div>
-
-        {/* Sleek Segmented Switcher */}
-        <div className="inline-flex rounded-full border border-[#183F20]/15 bg-white p-1.5 shadow-xs">
-          <button
-            type="button"
-            onClick={() => setActiveTab("ddgs")}
-            className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold transition-all ${
-              activeTab === "ddgs"
-                ? "bg-[#183F20] text-[#F7F7EF] shadow-sm"
-                : "text-stone-600 hover:text-[#183F20]"
-            }`}
-          >
-            <Wheat className="h-3.5 w-3.5 text-[#E2B448]" />
-            01 · Cattle Feed (DDGS)
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("powders")}
-            className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold transition-all ${
-              activeTab === "powders"
-                ? "bg-[#183F20] text-[#F7F7EF] shadow-sm"
-                : "text-stone-600 hover:text-[#183F20]"
-            }`}
-          >
-            <Leaf className="h-3.5 w-3.5 text-[#E2B448]" />
-            02 · {powderProducts.length} Powders
-          </button>
-        </div>
+        <p className="max-w-md text-xs leading-relaxed text-stone-600 sm:text-sm">
+          Explore both our animal nutrition (DDGS) and dehydrated food
+          ingredients in one place.
+        </p>
       </div>
 
-      {/* Active Interactive Stage */}
-      {activeTab === "ddgs" ? (
-        <div className="grid overflow-hidden rounded-[32px] bg-[#183F20] text-white shadow-2xl lg:grid-cols-12">
-          <div className="flex flex-col justify-center gap-6 p-7 sm:p-9 lg:col-span-6">
+      {/* Unified One-View Grid: Both Divisions Side by Side */}
+      <div className="grid gap-8 lg:grid-cols-2">
+        {/* 01 · Cattle Feed (DDGS) */}
+        <div className="flex flex-col overflow-hidden rounded-[32px] bg-[#183F20] text-white shadow-2xl">
+          <div className="relative h-56 w-full sm:h-64">
+            <img
+              src="/images/about-ddgs-grain.jpg"
+              alt="Golden Corn and Rice DDGS in burlap sack"
+              className="h-full w-full object-cover"
+            />
+          </div>
+
+          <div className="flex flex-1 flex-col justify-between gap-6 p-7 sm:p-8">
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#E2B448]">
                 <Wheat className="h-3.5 w-3.5" />
-                Cattle &amp; Livestock Nutrition
+                01 · Cattle Feed (DDGS)
               </span>
-              <h3 className="mt-4 font-serif text-3xl font-bold text-white">
+              <h3 className="mt-4 font-serif text-2xl font-bold text-white sm:text-3xl">
                 DDGS (Animal Feed Grade)
               </h3>
-              <p className="mt-3 text-sm leading-relaxed text-[#F7F7EF]/85">
+              <p className="mt-2.5 text-sm leading-relaxed text-[#F7F7EF]/85">
                 High-protein Distillers Dried Grains with Solubles supplied for
                 dairy farms, cattle feed mills, poultry, and aquaculture buyers
                 in 50 kg PP sacks and container loads.
               </p>
 
-              <div className="mt-6 grid grid-cols-2 gap-3 text-xs">
+              <div className="mt-5 grid grid-cols-2 gap-3 text-xs">
                 <div className="rounded-2xl border border-white/15 bg-white/5 p-3.5">
                   <p className="text-[10px] font-bold uppercase tracking-wider text-[#E2B448]">
                     Varieties
@@ -97,7 +79,7 @@ export function SupplyDivisionSwitcher({ products = [] }) {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4">
+            <div className="flex flex-wrap items-center gap-4 pt-2">
               <a
                 href="#quote-form"
                 className="inline-flex items-center gap-2 rounded-full bg-[#E2B448] px-6 py-3 text-xs font-bold text-[#183F20] shadow-md transition-colors hover:bg-white"
@@ -113,25 +95,26 @@ export function SupplyDivisionSwitcher({ products = [] }) {
               </Link>
             </div>
           </div>
+        </div>
 
-          <div className="relative h-64 sm:h-72 lg:col-span-6 lg:h-[360px]">
+        {/* 02 · Dehydrated Powders */}
+        <div className="flex flex-col overflow-hidden rounded-[32px] border border-[#245C28]/15 bg-white text-[#183F20] shadow-2xl">
+          <div className="relative h-56 w-full sm:h-64">
             <img
-              src="/images/about-ddgs-grain.jpg"
-              alt="Golden Corn and Rice DDGS in burlap sack"
+              src="/images/prod-botanical-powders.jpg"
+              alt="Dehydrated vegetable, fruit, and botanical powders"
               className="h-full w-full object-cover"
             />
           </div>
-        </div>
-      ) : (
-        <div className="grid overflow-hidden rounded-[32px] border border-[#245C28]/15 bg-white text-[#183F20] shadow-2xl lg:grid-cols-12">
-          <div className="flex flex-col justify-center gap-6 p-7 sm:p-9 lg:col-span-7">
+
+          <div className="flex flex-1 flex-col justify-between gap-6 p-7 sm:p-8">
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E3EAE0] px-3.5 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#245C28]">
                 <Leaf className="h-3.5 w-3.5" />
-                {powderProducts.length} Dehydrated &amp; Spray-Dried Varieties
+                02 · Dehydrated Powders
               </span>
-              <h3 className="mt-4 font-serif text-3xl font-bold text-[#183F20]">
-                Vegetable, Fruit &amp; Botanical Powders
+              <h3 className="mt-4 font-serif text-2xl font-bold text-[#183F20] sm:text-3xl">
+                Dehydrated &amp; Spray-Dried Powders
               </h3>
               <p className="mt-2.5 text-sm leading-relaxed text-stone-600">
                 Available in 80–100 mesh and spray-dried grades in 25 kg bulk
@@ -156,7 +139,7 @@ export function SupplyDivisionSwitcher({ products = [] }) {
               ) : null}
             </div>
 
-            <div className="flex flex-wrap items-center gap-4">
+            <div className="flex flex-wrap items-center gap-4 pt-2">
               <Link
                 href="/products#full-range"
                 className="inline-flex items-center gap-2 rounded-full bg-[#183F20] px-6 py-3 text-xs font-bold text-[#F7F7EF] shadow-md transition-colors hover:bg-[#245C28]"
@@ -173,16 +156,8 @@ export function SupplyDivisionSwitcher({ products = [] }) {
               </a>
             </div>
           </div>
-
-          <div className="relative h-64 sm:h-72 lg:col-span-5 lg:h-full lg:min-h-[380px]">
-            <img
-              src="/images/prod-botanical-powders.jpg"
-              alt="Dehydrated vegetable, fruit, and botanical powders"
-              className="h-full w-full object-cover"
-            />
-          </div>
         </div>
-      )}
+      </div>
     </div>
   );
 }
