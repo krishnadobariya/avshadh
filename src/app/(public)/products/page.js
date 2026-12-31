@@ -3,12 +3,10 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { ArrowRight, Leaf, ShieldCheck, Sprout, Wheat } from "lucide-react";
 import { Container } from "@/components/ui/Container";
-import { LoadingState } from "@/components/ui/StateFeedback";
-import { ProductGrid } from "@/components/products/ProductGrid";
 import { ProductsHeroBanner } from "@/components/products/ProductsHeroBanner";
 import { ProductRangeExplorer } from "@/components/products/ProductRangeExplorer";
 import { buildPageMetadata } from "@/lib/seo";
-import { getCategories, getProducts } from "@/services/products.service";
+import { getProducts } from "@/services/products.service";
 import { getCurrentUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { AVSHDH_PRODUCT_RANGE } from "@/config/product-catalog";
@@ -20,67 +18,6 @@ export async function generateMetadata() {
     description:
       "Browse 17 varieties of dehydrated vegetable powders, spray-dried fruit powders, moringa, raw banana powder, and Corn & Rice DDGS from AVSHDH ORGANICS.",
   });
-}
-
-async function LiveCatalogSection({ searchParamsPromise }) {
-  await connection();
-  const params = await searchParamsPromise;
-  const activeCategory = params?.category || "";
-  const search = params?.q || "";
-
-  const [productsRes, categoriesRes] = await Promise.all([
-    getProducts({ categorySlug: activeCategory, search }),
-    getCategories(),
-  ]);
-
-  const products = productsRes.data || [];
-  const categories = categoriesRes.data || [];
-
-  if (products.length === 0) return null;
-
-  return (
-    <section className="border-t border-stone-200/80 bg-white py-14">
-      <Container className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 className="font-serif text-2xl font-bold text-[#183F20]">
-            Online Storefront Catalog
-          </h2>
-          {categories.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2">
-              <Link
-                href="/products"
-                className={`rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${
-                  !activeCategory
-                    ? "bg-[#245C28] text-white"
-                    : "border border-stone-200 bg-white text-stone-700 hover:bg-[#F7F7EF]"
-                }`}
-              >
-                All
-              </Link>
-              {categories.map((cat) => (
-                <Link
-                  key={cat.id}
-                  href={`/products?category=${cat.slug}`}
-                  className={`rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${
-                    activeCategory === cat.slug
-                      ? "bg-[#245C28] text-white"
-                      : "border border-stone-200 bg-white text-stone-700 hover:bg-[#F7F7EF]"
-                  }`}
-                >
-                  {cat.name}
-                </Link>
-              ))}
-            </div>
-          )}
-        </div>
-        <ProductGrid
-          products={products}
-          error={productsRes.error}
-          isConfigured={productsRes.isConfigured}
-        />
-      </Container>
-    </section>
-  );
 }
 
 async function DatabaseRangeExplorer() {
@@ -154,7 +91,7 @@ async function DatabaseRangeExplorer() {
   );
 }
 
-export default function ProductsPage({ searchParams }) {
+export default function ProductsPage() {
   return (
     <div>
       {/* 1. Interactive Botanical Drip-Wave Hero ("Welcome to Our Land") */}
@@ -299,7 +236,7 @@ export default function ProductsPage({ searchParams }) {
         </div>
       </section>
 
-      {/* 3. Interactive Purchase (Add to Cart & Filter) + Overlapping Bowl Catalog (#D4DF84) */}
+      {/* 3. Interactive Product Range Explorer (#D4DF84) */}
       <section
         id="full-range"
         className="relative overflow-hidden bg-[#D4DF84] py-16 text-[#183F20] sm:py-20"
@@ -310,11 +247,6 @@ export default function ProductsPage({ searchParams }) {
           </Suspense>
         </Container>
       </section>
-
-      {/* Live Supabase Storefront Catalog (if configured with products) */}
-      <Suspense fallback={<LoadingState label="Loading storefront..." />}>
-        <LiveCatalogSection searchParamsPromise={searchParams} />
-      </Suspense>
 
       {/* 4. Cattle & Livestock Feed (DDGS) Postage-Stamp Feature Section (matching reference 5) */}
       <section className="relative overflow-hidden py-16 sm:py-20">

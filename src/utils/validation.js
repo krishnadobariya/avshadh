@@ -2,7 +2,8 @@ import { z } from "zod";
 import { ENQUIRY_TYPES } from "@/config/constants";
 
 export const wholesaleEnquirySchema = z.object({
-  companyName: z.string().trim().min(2, "Company name is required"),
+  customerSegment: z.enum(["b2b", "b2c"]).optional().default("b2b"),
+  companyName: z.string().trim().optional().default(""),
   contactName: z.string().trim().min(2, "Contact person name is required"),
   email: z.string().trim().email("Valid email address is required"),
   phone: z.string().trim().min(7, "Valid phone/WhatsApp number is required"),

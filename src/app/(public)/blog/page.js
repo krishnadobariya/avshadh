@@ -43,7 +43,7 @@ export default function BlogPage() {
             <BookOpen className="h-3.5 w-3.5" />
             Product &amp; Industry Awareness
           </span>
-          <h1 className="mt-4 max-w-3xl font-serif text-3xl font-bold tracking-tight text-white sm:text-5xl">
+          <h1 className="mt-4 max-w-3xl font-sans text-3xl font-bold tracking-tight text-white sm:text-5xl">
             Insights on Dehydrated Powders, DDGS Nutrition &amp; Clean-Label Exports
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/80 sm:text-base">

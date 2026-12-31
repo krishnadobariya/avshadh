@@ -1,6 +1,9 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { requireRole, USER_ROLES } from "@/lib/auth";
 import { actionError, actionSuccess } from "@/lib/errors";
 import { getEmailConfig, sendEmail } from "@/lib/email/mailer";
 import { adminNewContactMessageTemplate } from "@/lib/email/templates";
@@ -22,7 +25,7 @@ export async function submitContactMessageAction(payload) {
     return actionError("Too many messages sent. Please wait a minute.");
   }
 
-  const supabase = await createClient();
+  const supabase = createAdminClient() || (await createClient());
   if (!supabase) {
     return actionError("Supabase is not configured.");
   }
@@ -45,5 +48,22 @@ export async function submitContactMessageAction(payload) {
     ...adminNewContactMessageTemplate({ name, email, subject, message }),
   });
 
+  revalidatePath("/admin/support");
   return actionSuccess(null, "Thank you! Your message has been received.");
+}
+
+export async function updateContactMessageStatusAction({ id, status }) {
+  await requireRole([USER_ROLES.ADMIN], "/admin-login");
+  const admin = createAdminClient();
+  if (!admin) return actionError("Supabase admin client not configured.");
+
+  const { error } = await admin
+    .from("contact_messages")
+    .update({ status: status || "replied" })
+    .eq("id", id);
+
+  if (error) return actionError(error.message);
+
+  revalidatePath("/admin/support");
+  return actionSuccess(null, "Contact message updated.");
 }

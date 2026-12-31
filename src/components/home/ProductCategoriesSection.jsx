@@ -41,6 +41,55 @@ const FALLBACK_CATEGORIES = [
 
 const CATEGORY_THEMES = [
   {
+    match: "ddgs",
+    image: "/images/about-ddgs-grain.jpg",
+    imgPos: "object-center",
+    overlay: "from-[#C67D15]/75 via-[#183F20]/30 to-transparent",
+    badgeBg: "bg-[#E2B448] text-[#143518]",
+    Icon: Wheat,
+  },
+  {
+    match: "vegetable-spice",
+    image: "/images/prod-garlic-onion-ginger.jpg",
+    imgPos: "object-center",
+    overlay: "from-[#245C28]/75 via-[#183F20]/25 to-transparent",
+    badgeBg: "bg-[#245C28] text-white",
+    Icon: Sprout,
+  },
+  {
+    match: "fruit-botanical",
+    image: "/images/prod-fruits-powder.jpg",
+    imgPos: "object-center",
+    overlay: "from-[#B84A39]/75 via-[#183F20]/25 to-transparent",
+    badgeBg: "bg-[#D96B43] text-white",
+    Icon: Citrus,
+  },
+  {
+    match: "vegetable-powders",
+    image: "/images/prod-tomato-powder.jpg",
+    imgPos: "object-center",
+    overlay: "from-[#1F6A5F]/75 via-[#183F20]/25 to-transparent",
+    badgeBg: "bg-[#2A7B6F] text-white",
+    Icon: Leaf,
+  },
+  {
+    match: "fruit-powders",
+    image: "/images/single-aamchur.jpg",
+    imgPos: "object-center",
+    overlay: "from-[#8F6F24]/75 via-[#183F20]/30 to-transparent",
+    badgeBg: "bg-[#C6A64B] text-[#143518]",
+    Icon: Citrus,
+  },
+  {
+    match: "root",
+    image: "/images/prod-root-moringa.jpg",
+    imgPos: "object-center",
+    overlay: "from-[#245C28]/75 via-[#183F20]/25 to-transparent",
+    badgeBg: "bg-[#245C28] text-white",
+    Icon: Sprout,
+  },
+  {
+    match: "animal-feed",
     image: "/images/wholesale-packaging.jpg",
     imgPos: "object-center",
     overlay: "from-[#C67D15]/75 via-[#183F20]/30 to-transparent",
@@ -48,34 +97,30 @@ const CATEGORY_THEMES = [
     Icon: Wheat,
   },
   {
-    image: "/images/hero-ingredients.jpg",
+    match: "spice-powders",
+    image: "/images/about-spice-powders-hero.jpg",
     imgPos: "object-center",
-    overlay: "from-[#245C28]/75 via-[#183F20]/25 to-transparent",
-    badgeBg: "bg-[#245C28] text-white",
-    Icon: Sprout,
-  },
-  {
-    image: "/images/hero-ingredients.jpg",
-    imgPos: "object-[52%_32%]",
     overlay: "from-[#B84A39]/75 via-[#183F20]/25 to-transparent",
     badgeBg: "bg-[#D96B43] text-white",
-    Icon: Citrus,
-  },
-  {
-    image: "/images/process-dehydration.jpg",
-    imgPos: "object-center",
-    overlay: "from-[#1F6A5F]/75 via-[#183F20]/25 to-transparent",
-    badgeBg: "bg-[#2A7B6F] text-white",
     Icon: Leaf,
   },
   {
-    image: "/images/wholesale-packaging.jpg",
-    imgPos: "object-right",
-    overlay: "from-[#8F6F24]/75 via-[#183F20]/30 to-transparent",
-    badgeBg: "bg-[#C6A64B] text-[#143518]",
+    match: "other",
+    image: "/images/prod-botanical-powders.jpg",
+    imgPos: "object-center",
+    overlay: "from-[#1F6A5F]/75 via-[#183F20]/25 to-transparent",
+    badgeBg: "bg-[#2A7B6F] text-white",
     Icon: Package,
   },
 ];
+
+function getCategoryTheme(cat, idx) {
+  const slug = String(cat?.slug || "").toLowerCase();
+  return (
+    CATEGORY_THEMES.find((t) => slug === t.match || slug.includes(t.match)) ||
+    CATEGORY_THEMES[idx % CATEGORY_THEMES.length]
+  );
+}
 
 export async function ProductCategoriesSection() {
   await connection();
@@ -155,7 +200,7 @@ export async function ProductCategoriesSection() {
             className={`relative z-10 grid gap-5 px-4 pb-8 sm:px-8 ${gridColsClass}`}
           >
             {categories.map((cat, idx) => {
-              const theme = CATEGORY_THEMES[idx % CATEGORY_THEMES.length];
+              const theme = getCategoryTheme(cat, idx);
               const Icon = theme.Icon;
               return (
                 <Link

@@ -129,14 +129,16 @@ export function Navbar() {
         {/* Pure Brand Logo */}
         <Link
           href="/"
-          className={`flex h-12 w-40 shrink-0 items-center justify-center overflow-hidden sm:h-14 sm:w-48 ${
-            isTransparentHero ? "rounded-xl bg-white/90 px-2 shadow-sm" : ""
-          }`}
+          className="flex h-16 w-52 shrink-0 items-center justify-center overflow-hidden sm:h-20 sm:w-64"
         >
           <img
-            src={siteConfig.logoPath}
+            src={
+              isTransparentHero
+                ? "/images/avshdh-logo-offwhite.png"
+                : siteConfig.logoPath
+            }
             alt={`${siteConfig.name} Logo`}
-            className="h-full w-full scale-[2.4] object-contain object-center"
+            className="h-full w-full scale-[2.6] object-contain object-center"
           />
         </Link>
 
@@ -178,33 +180,6 @@ export function Navbar() {
           {userName ? (
             <CustomerNotifications isTransparentHero={isTransparentHero} />
           ) : null}
-
-          <Link
-            href="/cart"
-            className={`relative inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
-              isTransparentHero
-                ? "text-white hover:bg-white/15"
-                : "text-[#183F20] hover:bg-[#183F20]/10"
-            }`}
-            aria-label="Shopping cart"
-          >
-            <ShoppingBag
-              className={`h-[18px] w-[18px] ${
-                isTransparentHero ? "text-white" : "text-[#183F20]"
-              }`}
-            />
-            {totalCount > 0 ? (
-              <span className="absolute -right-0.5 -top-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#C6A64B] px-1 text-[10px] font-bold text-[#183F20]">
-                {totalCount}
-              </span>
-            ) : null}
-          </Link>
-
-          <span
-            className={`hidden h-4 w-px md:block ${
-              isTransparentHero ? "bg-white/25" : "bg-[#183F20]/15"
-            }`}
-          />
 
           <Link
             href={userName ? "/account" : "/login"}

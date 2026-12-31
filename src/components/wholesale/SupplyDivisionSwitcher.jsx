@@ -3,15 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Leaf, PackageCheck, Wheat } from "lucide-react";
-import { AVSHDH_PRODUCT_RANGE } from "@/config/product-catalog";
 
-export function SupplyDivisionSwitcher({ products = null }) {
+export function SupplyDivisionSwitcher({ products = [] }) {
   const [activeTab, setActiveTab] = useState("ddgs");
 
-  const catalog =
-    Array.isArray(products) && products.length > 0
-      ? products
-      : AVSHDH_PRODUCT_RANGE;
+  const catalog = Array.isArray(products) ? products : [];
 
   const powderProducts = catalog.filter(
     (item) => !item.slug?.toLowerCase().includes("ddgs")
@@ -66,14 +62,14 @@ export function SupplyDivisionSwitcher({ products = null }) {
       {/* Active Interactive Stage */}
       {activeTab === "ddgs" ? (
         <div className="grid overflow-hidden rounded-[32px] bg-[#183F20] text-white shadow-2xl lg:grid-cols-12">
-          <div className="flex flex-col justify-between p-8 sm:p-10 lg:col-span-6">
+          <div className="flex flex-col justify-center gap-6 p-7 sm:p-9 lg:col-span-6">
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#E2B448]">
                 <Wheat className="h-3.5 w-3.5" />
                 Cattle &amp; Livestock Nutrition
               </span>
               <h3 className="mt-4 font-serif text-3xl font-bold text-white">
-                Corn DDGS &amp; Rice DDGS
+                DDGS (Animal Feed Grade)
               </h3>
               <p className="mt-3 text-sm leading-relaxed text-[#F7F7EF]/85">
                 High-protein Distillers Dried Grains with Solubles supplied for
@@ -87,7 +83,7 @@ export function SupplyDivisionSwitcher({ products = null }) {
                     Varieties
                   </p>
                   <p className="mt-1 font-semibold text-white">
-                    Corn DDGS &amp; Rice DDGS
+                    DDGS (Maize &amp; Broken Rice)
                   </p>
                 </div>
                 <div className="rounded-2xl border border-white/15 bg-white/5 p-3.5">
@@ -101,7 +97,7 @@ export function SupplyDivisionSwitcher({ products = null }) {
               </div>
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-4">
+            <div className="flex flex-wrap items-center gap-4">
               <a
                 href="#quote-form"
                 className="inline-flex items-center gap-2 rounded-full bg-[#E2B448] px-6 py-3 text-xs font-bold text-[#183F20] shadow-md transition-colors hover:bg-white"
@@ -118,7 +114,7 @@ export function SupplyDivisionSwitcher({ products = null }) {
             </div>
           </div>
 
-          <div className="relative h-72 sm:h-88 lg:col-span-6 lg:h-auto">
+          <div className="relative h-64 sm:h-72 lg:col-span-6 lg:h-[360px]">
             <img
               src="/images/about-ddgs-grain.jpg"
               alt="Golden Corn and Rice DDGS in burlap sack"
@@ -128,7 +124,7 @@ export function SupplyDivisionSwitcher({ products = null }) {
         </div>
       ) : (
         <div className="grid overflow-hidden rounded-[32px] border border-[#245C28]/15 bg-white text-[#183F20] shadow-2xl lg:grid-cols-12">
-          <div className="flex flex-col justify-between p-8 sm:p-10 lg:col-span-7">
+          <div className="flex flex-col justify-center gap-6 p-7 sm:p-9 lg:col-span-7">
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E3EAE0] px-3.5 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#245C28]">
                 <Leaf className="h-3.5 w-3.5" />
@@ -160,7 +156,7 @@ export function SupplyDivisionSwitcher({ products = null }) {
               ) : null}
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-4">
+            <div className="flex flex-wrap items-center gap-4">
               <Link
                 href="/products#full-range"
                 className="inline-flex items-center gap-2 rounded-full bg-[#183F20] px-6 py-3 text-xs font-bold text-[#F7F7EF] shadow-md transition-colors hover:bg-[#245C28]"
@@ -178,10 +174,10 @@ export function SupplyDivisionSwitcher({ products = null }) {
             </div>
           </div>
 
-          <div className="relative h-72 sm:h-88 lg:col-span-5 lg:h-auto">
+          <div className="relative h-64 sm:h-72 lg:col-span-5 lg:h-full lg:min-h-[380px]">
             <img
-              src="/images/prod-garlic-onion-ginger.jpg"
-              alt="Dehydrated garlic, onion, and ginger powders"
+              src="/images/prod-botanical-powders.jpg"
+              alt="Dehydrated vegetable, fruit, and botanical powders"
               className="h-full w-full object-cover"
             />
           </div>

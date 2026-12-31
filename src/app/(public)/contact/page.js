@@ -21,7 +21,7 @@ export async function generateMetadata() {
 }
 
 export default function ContactPage() {
-  const waDigits = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "910000000000").replace(/\D/g, "");
+  const waDigits = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "917359266934").replace(/\D/g, "");
 
   return (
     <div className="bg-white">
@@ -41,7 +41,7 @@ export default function ContactPage() {
           <span className="inline-flex items-center rounded-full border border-white/30 bg-white/10 px-5 py-1.5 text-xs font-semibold tracking-wide text-[#F7F7EF] backdrop-blur-xs">
             Direct Factory &amp; Export Support
           </span>
-          <h1 className="mt-4 font-serif text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
+          <h1 className="mt-4 font-sans text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
             Contact Us
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-[#F7F7EF]/85 sm:text-base">
@@ -74,7 +74,7 @@ export default function ContactPage() {
               <div className="absolute -top-6 left-7 flex h-12 w-12 items-center justify-center rounded-full bg-[#183F20] text-white shadow-md">
                 <Phone className="h-5 w-5" />
               </div>
-              <h2 className="font-serif text-lg font-bold text-[#183F20]">
+              <h2 className="font-sans text-lg font-bold tabular-nums text-[#183F20]">
                 {siteConfig.contact.phone}
               </h2>
               <p className="mt-2 text-xs leading-relaxed text-stone-600 sm:text-sm">
@@ -96,7 +96,7 @@ export default function ContactPage() {
               <div className="absolute -top-6 left-7 flex h-12 w-12 items-center justify-center rounded-full bg-[#E2B448] text-[#183F20] shadow-md">
                 <Mail className="h-5 w-5" />
               </div>
-              <h2 className="font-serif text-lg font-bold break-all text-white">
+              <h2 className="font-sans text-lg font-bold break-all text-white">
                 {siteConfig.contact.exportEmail}
               </h2>
               <p className="mt-2 text-xs leading-relaxed text-[#F7F7EF]/85 sm:text-sm">
@@ -116,7 +116,7 @@ export default function ContactPage() {
               <div className="absolute -top-6 left-7 flex h-12 w-12 items-center justify-center rounded-full bg-[#183F20] text-white shadow-md">
                 <MapPin className="h-5 w-5" />
               </div>
-              <h2 className="font-serif text-lg font-bold text-[#183F20]">
+              <h2 className="font-sans text-lg font-bold tabular-nums text-[#183F20]">
                 Gujarat, India
               </h2>
               <p className="mt-2 text-xs leading-relaxed text-stone-600 sm:text-sm">
@@ -141,7 +141,7 @@ export default function ContactPage() {
             {/* Left 5 Cols: Working Time + Map */}
             <div className="space-y-8 lg:col-span-5">
               <div>
-                <h2 className="font-serif text-2xl font-bold text-[#183F20]">
+                <h2 className="font-sans text-2xl font-bold text-[#183F20]">
                   Our Working Time
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-stone-600">
@@ -166,7 +166,7 @@ export default function ContactPage() {
               </div>
 
               <div id="contact-map" className="space-y-3">
-                <h3 className="font-serif text-xl font-bold text-[#183F20]">
+                <h3 className="font-sans text-xl font-bold text-[#183F20]">
                   Location :
                 </h3>
                 <div className="overflow-hidden rounded-2xl border border-stone-200 shadow-sm">
@@ -187,7 +187,7 @@ export default function ContactPage() {
                 <span className="inline-flex items-center rounded-full border border-[#183F20]/25 px-4 py-1 text-xs font-semibold text-[#183F20]">
                   Contact Us
                 </span>
-                <h2 className="mt-3 font-serif text-3xl font-bold tracking-tight text-[#183F20] sm:text-4xl">
+                <h2 className="mt-3 font-sans text-3xl font-bold tracking-tight text-[#183F20] sm:text-4xl">
                   Get In Touch !
                 </h2>
               </div>

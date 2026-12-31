@@ -2,14 +2,18 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { ShoppingCart } from "lucide-react";
 import { getAdminOrders } from "@/services/admin.service";
+import { getProducts } from "@/services/products.service";
 import { LoadingState } from "@/components/ui/StateFeedback";
 import { AdminOrdersClient } from "@/components/admin/AdminOrdersClient";
 import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 
 async function AdminOrdersContent() {
   await connection();
-  const { data } = await getAdminOrders();
-  return <AdminOrdersClient orders={data} />;
+  const [{ data }, { data: products }] = await Promise.all([
+    getAdminOrders(),
+    getProducts(),
+  ]);
+  return <AdminOrdersClient orders={data} products={products || []} />;
 }
 
 export default function AdminOrdersPage() {

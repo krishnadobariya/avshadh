@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bell, CheckCheck, Globe, LifeBuoy, ShoppingBag, X } from "lucide-react";
+import { Bell, CheckCheck, Globe, LifeBuoy, Mail, ShoppingBag, X } from "lucide-react";
 import { toast } from "sonner";
 import { formatCurrency, formatDate } from "@/utils/format";
 
@@ -91,11 +91,22 @@ export function AdminNotifications() {
           : "/admin/enquiries",
       }));
 
+      const mappedContacts = (data.contactMessages || []).map((c) => ({
+        key: `contact:${c.id}`,
+        type: "contact",
+        title: `Contact Message · ${c.name}`,
+        subtitle: c.subject || c.message,
+        status: c.status || "new",
+        createdAt: c.created_at,
+        href: "/admin/support?tab=contact",
+      }));
+
       const combined = [
         ...mappedOrders,
         ...mappedEnquiries,
         ...mappedSupport,
         ...mappedQuoteMsgs,
+        ...mappedContacts,
       ].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
       // Detect brand-new orders/enquiries or status updates (e.g. customer confirmed delivery)
@@ -263,13 +274,17 @@ export function AdminNotifications() {
                           ? "bg-[#183F20] text-[#E2B448]"
                           : item.type === "support"
                             ? "bg-amber-100 text-amber-900"
-                            : "bg-[#E2B448]/25 text-[#183F20]"
+                            : item.type === "contact"
+                              ? "bg-sky-100 text-sky-900"
+                              : "bg-[#E2B448]/25 text-[#183F20]"
                       }`}
                     >
                       {item.type === "order" ? (
                         <ShoppingBag className="h-4 w-4" />
                       ) : item.type === "support" ? (
                         <LifeBuoy className="h-4 w-4" />
+                      ) : item.type === "contact" ? (
+                        <Mail className="h-4 w-4" />
                       ) : (
                         <Globe className="h-4 w-4" />
                       )}

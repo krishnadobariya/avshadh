@@ -10,23 +10,40 @@ async function AdminSupportLoader() {
   await connection();
   const admin = createAdminClient();
   if (!admin) {
-    return <AdminSupportClient tickets={[]} />;
+    return <AdminSupportClient tickets={[]} contactMessages={[]} />;
   }
 
-  const { data, error } = await admin
-    .from("order_support_tickets")
-    .select("*")
-    .order("created_at", { ascending: false });
+  const [ticketsRes, contactRes] = await Promise.all([
+    admin
+      .from("order_support_tickets")
+      .select("*")
+      .order("created_at", { ascending: false }),
+    admin
+      .from("contact_messages")
+      .select("*")
+      .order("created_at", { ascending: false }),
+  ]);
 
-  if (error) {
+  if (ticketsRes.error) {
     const tableMissing =
-      error.code === "42P01" ||
-      error.code === "PGRST205" ||
-      String(error.message || "").includes("does not exist");
-    return <AdminSupportClient tickets={[]} tableMissing={tableMissing} />;
+      ticketsRes.error.code === "42P01" ||
+      ticketsRes.error.code === "PGRST205" ||
+      String(ticketsRes.error.message || "").includes("does not exist");
+    return (
+      <AdminSupportClient
+        tickets={[]}
+        contactMessages={contactRes.data || []}
+        tableMissing={tableMissing}
+      />
+    );
   }
 
-  return <AdminSupportClient tickets={data || []} />;
+  return (
+    <AdminSupportClient
+      tickets={ticketsRes.data || []}
+      contactMessages={contactRes.data || []}
+    />
+  );
 }
 
 export default function AdminSupportPage() {
@@ -34,8 +51,8 @@ export default function AdminSupportPage() {
     <div className="space-y-8">
       <AdminPageHeader
         badge="Helpdesk"
-        title="Order Support"
-        description="Respond to customer questions, delivery issues, and order support tickets."
+        title="Support & Contact Messages"
+        description="Respond to customer order support tickets and view Get In Touch contact submissions."
         icon={LifeBuoy}
       />
       <Suspense fallback={<LoadingState label="Loading support tickets..." />}>

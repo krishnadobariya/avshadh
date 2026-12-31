@@ -1,6 +1,16 @@
 import { createClient } from "@/lib/supabase/server";
 import { normalizeError } from "@/lib/errors";
 
+async function getProductDetailSections(supabase, productId) {
+  if (!supabase || !productId) return null;
+  const { data } = await supabase
+    .from("site_settings")
+    .select("setting_value")
+    .eq("setting_key", `product_details:${productId}`)
+    .maybeSingle();
+  return data?.setting_value || null;
+}
+
 function mapProductRecord(row) {
   const images = Array.isArray(row.product_images)
     ? [...row.product_images].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
@@ -164,8 +174,16 @@ export async function getProductBySlug(slug) {
       return { data: null, error: normalizeError(error), isConfigured: true };
     }
 
+    if (!data) {
+      return { data: null, error: null, isConfigured: true };
+    }
+
+    const detailSections = await getProductDetailSections(supabase, data.id);
+    const mapped = mapProductRecord(data);
+    mapped.detail_sections = detailSections;
+
     return {
-      data: data ? mapProductRecord(data) : null,
+      data: mapped,
       error: null,
       isConfigured: true,
     };
@@ -241,7 +259,16 @@ export async function getProductByIdAdmin(id) {
       return { data: null, error: normalizeError(error), isConfigured: true };
     }
 
-    return { data: data || null, error: null, isConfigured: true };
+    if (!data) {
+      return { data: null, error: null, isConfigured: true };
+    }
+
+    const detailSections = await getProductDetailSections(supabase, data.id);
+    return {
+      data: { ...data, detail_sections: detailSections },
+      error: null,
+      isConfigured: true,
+    };
   } catch (err) {
     return { data: null, error: normalizeError(err), isConfigured: true };
   }

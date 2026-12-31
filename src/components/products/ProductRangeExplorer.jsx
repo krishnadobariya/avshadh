@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Heart, Search, ShoppingBag } from "lucide-react";
+import { ArrowRight, Heart, Search } from "lucide-react";
 import { toast } from "sonner";
 import {
   AVSHDH_PRODUCT_RANGE,
@@ -10,29 +10,12 @@ import {
   PRODUCT_RANGE_CATEGORIES,
 } from "@/config/product-catalog";
 import { toggleWishlistAction } from "@/actions/customer.actions";
-import { useCart } from "@/hooks/useCart";
-
-function getSealLabel(item, idx) {
-  if (idx === 0) return "TOP 1";
-  if (idx === 1) return "TOP 2";
-  if (idx === 2) return "TOP 3";
-  if (item.gradeType === "Grade A+") return "A+";
-  if (item.gradeType === "Spray-Dried") return "SD";
-  if (item.gradeType === "DDGS Feed") return "DDGS";
-  return "PURE";
-}
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-function CircularOverlayCard({ item, idx, initialWishlisted = false }) {
-  const addItem = useCart((state) => state.addItem);
-  const [selectedPackIdx, setSelectedPackIdx] = useState(0);
-  const [added, setAdded] = useState(false);
+function CircularOverlayCard({ item, initialWishlisted = false }) {
   const [wishlisted, setWishlisted] = useState(initialWishlisted);
   const [togglingWish, setTogglingWish] = useState(false);
-
-  const activeOption = item.retailOptions[selectedPackIdx] || item.retailOptions[0];
-  const seal = getSealLabel(item, idx);
 
   const handleToggleWishlist = async () => {
     setTogglingWish(true);
@@ -45,28 +28,6 @@ function CircularOverlayCard({ item, idx, initialWishlisted = false }) {
     }
     setWishlisted(Boolean(res.data?.wishlisted));
     toast.success(res.message);
-  };
-
-  const handleAddToCart = () => {
-    const cartKey =
-      UUID_RE.test(String(item.id || "")) && activeOption.id
-        ? `${item.id}:${activeOption.id}`
-        : `${item.slug}:${activeOption.label}`;
-    addItem(
-      {
-        id: cartKey,
-        slug: item.slug,
-        name: `${item.name} (${activeOption.label})`,
-        retail_price: activeOption.price,
-        currency: "INR",
-        unit: activeOption.label,
-        image_url: item.image,
-      },
-      1
-    );
-    setAdded(true);
-    toast.success(`${item.name} (${activeOption.label}) added to cart`);
-    setTimeout(() => setAdded(false), 1800);
   };
 
   return (
@@ -91,7 +52,10 @@ function CircularOverlayCard({ item, idx, initialWishlisted = false }) {
       </button>
 
       {/* Overlapping Circular Product Photo */}
-      <div className="absolute -top-12 left-1/2 h-32 w-32 -translate-x-1/2">
+      <Link
+        href={`/products/${item.slug}`}
+        className="absolute -top-12 left-1/2 block h-32 w-32 -translate-x-1/2"
+      >
         <div className="h-full w-full overflow-hidden rounded-full border-4 border-[#D4DF84] bg-[#0B1C0E] shadow-2xl">
           <img
             src={item.image}
@@ -99,78 +63,35 @@ function CircularOverlayCard({ item, idx, initialWishlisted = false }) {
             className={`h-full w-full object-cover ${item.imgPos} transition-transform duration-500 group-hover:scale-105`}
           />
         </div>
-
-        {/* Circular Cream Seal Badge */}
-        <span className="absolute -left-2 top-0 flex h-10 w-10 items-center justify-center rounded-full bg-[#F7F7EF] text-[9px] font-extrabold uppercase tracking-tight text-[#183F20] shadow-md ring-2 ring-[#183F20]">
-          {seal}
-        </span>
-      </div>
+      </Link>
 
       {/* Centered Title & Specs */}
       <div>
-        <h3 className="font-serif text-sm font-bold uppercase leading-snug tracking-wide text-white sm:text-base">
-          {item.name}
-        </h3>
-        <p className="mt-1.5 text-[11px] leading-relaxed text-[#F7F7EF]/75">
+        <Link href={`/products/${item.slug}`} className="inline-block">
+          <h3 className="font-sans text-base font-bold leading-snug tracking-normal text-white transition-colors hover:text-[#E2B448] sm:text-[17px]">
+            {item.name}
+          </h3>
+        </Link>
+        <p className="mt-1.5 font-sans text-xs leading-relaxed text-[#F7F7EF]/80">
           {item.freshSource} → {item.convertedForm}
         </p>
-
-        {/* Compact Pack Size Selector */}
-        <div className="mt-3 flex flex-wrap justify-center gap-1.5">
-          {item.retailOptions.map((opt, oIdx) => (
-            <button
-              key={opt.label}
-              type="button"
-              onClick={() => setSelectedPackIdx(oIdx)}
-              className={`cursor-pointer rounded-full px-2.5 py-1 text-[10px] font-semibold transition-colors ${
-                selectedPackIdx === oIdx
-                  ? "bg-[#E2B448] text-[#183F20]"
-                  : "border border-white/20 bg-white/10 text-[#F7F7EF] hover:bg-white/20"
-              }`}
-            >
-              {opt.label.replace(" Pouch", "").replace(" Pack", "").replace(" Bag", "")}
-            </button>
-          ))}
-        </div>
       </div>
 
-      {/* Centered Price & Actions */}
-      <div className="mt-4 w-full border-t border-white/10 pt-3">
-        <p className="font-serif text-lg font-bold text-[#E8DFBE]">
-          ₹{activeOption.price}{" "}
-          <span className="font-sans text-[10px] font-normal text-[#F7F7EF]/65">
-            / {activeOption.label}
-          </span>
-        </p>
-
-        <div className="mt-2.5 flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleAddToCart}
-            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#E8DFBE] px-3 py-2 text-xs font-bold text-[#183F20] transition-colors hover:bg-white"
-          >
-            {added ? (
-              <>
-                <Check className="h-3.5 w-3.5 text-[#245C28]" />
-                Added
-              </>
-            ) : (
-              <>
-                <ShoppingBag className="h-3.5 w-3.5 text-[#245C28]" />
-                Add to Cart
-              </>
-            )}
-          </button>
-
-          <Link
-            href={`/wholesale?product=${encodeURIComponent(item.name)}#quote-form`}
-            title="Request Bulk B2B Quote"
-            className="inline-flex items-center gap-1 rounded-xl border border-white/25 px-3 py-2 text-xs font-semibold text-[#F7F7EF] transition-colors hover:border-[#E2B448] hover:text-[#E2B448]"
-          >
-            Bulk
-            <ArrowRight className="h-3 w-3" />
-          </Link>
-        </div>
+      {/* Centered Actions: View Details & Send Enquiry */}
+      <div className="mt-4 flex w-full items-center gap-3 border-t border-white/10 pt-3">
+        <Link
+          href={`/products/${item.slug}`}
+          className="whitespace-nowrap px-1 text-xs font-semibold text-[#F7F7EF]/90 underline-offset-4 transition-colors hover:text-[#E2B448] hover:underline"
+        >
+          View Details
+        </Link>
+        <Link
+          href={`/wholesale?product=${encodeURIComponent(item.name)}#quote-form`}
+          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#E8DFBE] px-3 py-2.5 text-xs font-bold text-[#183F20] transition-colors hover:bg-white"
+        >
+          Send Enquiry
+          <ArrowRight className="h-3.5 w-3.5 text-[#245C28]" />
+        </Link>
       </div>
     </div>
   );
@@ -275,11 +196,10 @@ export function ProductRangeExplorer({
         </div>
       ) : (
         <div className="grid gap-x-6 gap-y-16 pt-12 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filtered.map((item, idx) => (
+          {filtered.map((item) => (
             <CircularOverlayCard
               key={item.id}
               item={item}
-              idx={idx}
               initialWishlisted={wishSet.has(item.id)}
             />
           ))}

@@ -276,7 +276,7 @@ export function BuyerQuotationsClient({ quotations = [] }) {
                   >
                     <td className="px-6 py-4">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-serif font-bold text-[#183F20]">
+                        <span className="font-sans font-bold tabular-nums text-[#183F20]">
                           #{q.quotation_number}
                         </span>
                         {group.quoteCount > 1 && (
@@ -320,7 +320,7 @@ export function BuyerQuotationsClient({ quotations = [] }) {
                       </p>
                     </td>
 
-                    <td className="px-6 py-4 font-serif text-base font-bold text-[#183F20]">
+                    <td className="px-6 py-4 font-sans text-base font-bold tabular-nums text-[#183F20]">
                       {formatCurrency(q.total_amount, q.currency || "USD")}
                     </td>
 
@@ -371,7 +371,7 @@ export function BuyerQuotationsClient({ quotations = [] }) {
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#E2B448]">
                   Latest Quotation {activeGroup.quoteCount > 1 ? `(${activeGroup.quoteCount} Revisions)` : ""}
                 </p>
-                <p className="font-serif text-xl font-bold">
+                <p className="font-sans text-xl font-bold tabular-nums">
                   #{activeQuote.quotation_number}
                 </p>
               </div>
@@ -392,7 +392,7 @@ export function BuyerQuotationsClient({ quotations = [] }) {
                   <p className="text-[10px] font-bold uppercase tracking-wider text-stone-400">
                     Latest Quote
                   </p>
-                  <p className="mt-1 font-serif text-lg font-bold text-[#183F20]">
+                  <p className="mt-1 font-sans text-lg font-bold tabular-nums text-[#183F20]">
                     {formatCurrency(
                       activeQuote.total_amount,
                       activeQuote.currency || "USD"

@@ -2,26 +2,38 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Trash2 } from "lucide-react";
+import { ImagePlus, Plus, Sparkles, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { UNITS } from "@/config/constants";
 import {
-  addProductDocumentAction,
   addProductImageAction,
   addProductSpecAction,
-  addProductVariantAction,
-  deleteProductDocumentAction,
   deleteProductImageAction,
   deleteProductSpecAction,
-  deleteProductVariantAction,
   upsertProductAction,
 } from "@/actions/product.actions";
+import { getEnrichedProductDetails } from "@/lib/product-details";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader } from "@/components/ui/Card";
+
+function normalizeDetailSections(raw) {
+  const ds = raw && typeof raw === "object" ? raw : {};
+  return {
+    highlights: Array.isArray(ds.highlights) ? ds.highlights : [],
+    applications: Array.isArray(ds.applications) ? ds.applications : [],
+    qualityPoints: Array.isArray(ds.qualityPoints) ? ds.qualityPoints : [],
+    assurancePoints: Array.isArray(ds.assurancePoints) ? ds.assurancePoints : [],
+    faqs: Array.isArray(ds.faqs) ? ds.faqs : [],
+  };
+}
 
 export function ProductForm({ product = null, categories = [] }) {
   const router = useRouter();
   const [saving, setSaving] = useState(false);
+  const [specKey, setSpecKey] = useState("");
+  const [specValue, setSpecValue] = useState("");
+  const [specUnit, setSpecUnit] = useState("");
+  const [addingSpec, setAddingSpec] = useState(false);
 
   const [form, setForm] = useState({
     id: product?.id || "",
@@ -42,23 +54,68 @@ export function ProductForm({ product = null, categories = [] }) {
     is_featured: product?.is_featured ?? false,
     meta_title: product?.meta_title || "",
     meta_description: product?.meta_description || "",
+    detail_sections: normalizeDetailSections(product?.detail_sections),
   });
 
-  // Sub-entity states (when editing an existing product)
-  const [variant, setVariant] = useState({
-    label: "",
-    packSize: 500,
-    unit: "Gram",
-    price: 0,
-    currency: "INR",
-    sku: "",
-  });
+  function handleFillTemplate() {
+    const catName =
+      categories.find((c) => c.id === form.category_id)?.name ||
+      product?.categories?.name ||
+      "";
+    const template = getEnrichedProductDetails({
+      ...form,
+      category: catName,
+    });
+    setForm((prev) => ({
+      ...prev,
+      short_description: prev.short_description || template.summary,
+      description: prev.description || template.description,
+      packaging_details: prev.packaging_details || template.packaging,
+      detail_sections: {
+        highlights: template.highlights,
+        applications: template.applications,
+        qualityPoints: template.qualityPoints,
+        assurancePoints: [
+          {
+            title: "Vetted Processing Partners",
+            desc: "Sourced directly from certified dehydrators and spray-drying facilities across India.",
+          },
+          {
+            title: "Consistent Year-Round Supply",
+            desc: "Reliable inventory for both B2B contract manufacturing and B2C retail orders.",
+          },
+          {
+            title: "Export-Ready Documentation",
+            desc: "Supplied with batch COA, FSSAI compliance, and custom palletization on request.",
+          },
+        ],
+        faqs: template.faqs,
+      },
+    }));
+    toast.success("Loaded recommended template. Review and click Save Product Changes.");
+  }
 
-  const [spec, setSpec] = useState({
-    specKey: "",
-    specValue: "",
-    unit: "",
-  });
+  async function handleAddSpec(e) {
+    e.preventDefault();
+    if (!product?.id || !specKey.trim() || !specValue.trim()) return;
+    setAddingSpec(true);
+    const res = await addProductSpecAction({
+      productId: product.id,
+      specKey,
+      specValue,
+      unit: specUnit,
+    });
+    setAddingSpec(false);
+    if (!res.ok) {
+      toast.error(res.error || "Failed to add specification.");
+      return;
+    }
+    toast.success("Specification added.");
+    setSpecKey("");
+    setSpecValue("");
+    setSpecUnit("");
+    router.refresh();
+  }
 
   async function handleSaveProduct(e) {
     e.preventDefault();
@@ -91,51 +148,6 @@ export function ProductForm({ product = null, categories = [] }) {
     }
     toast.success("Image added.");
     formEl.reset();
-    router.refresh();
-  }
-
-  async function handleDocumentUpload(e) {
-    e.preventDefault();
-    const formEl = e.currentTarget;
-    const formData = new FormData(formEl);
-    formData.append("productId", product.id);
-    const res = await addProductDocumentAction(formData);
-    if (!res.ok) {
-      toast.error(res.error || "Failed to upload PDF.");
-      return;
-    }
-    toast.success("Document uploaded.");
-    formEl.reset();
-    router.refresh();
-  }
-
-  async function handleAddVariant(e) {
-    e.preventDefault();
-    const res = await addProductVariantAction({
-      productId: product.id,
-      ...variant,
-    });
-    if (!res.ok) {
-      toast.error(res.error || "Failed to add variant.");
-      return;
-    }
-    toast.success("Variant added.");
-    setVariant({ label: "", packSize: 500, unit: "Gram", price: 0, currency: "INR", sku: "" });
-    router.refresh();
-  }
-
-  async function handleAddSpec(e) {
-    e.preventDefault();
-    const res = await addProductSpecAction({
-      productId: product.id,
-      ...spec,
-    });
-    if (!res.ok) {
-      toast.error(res.error || "Failed to add specification.");
-      return;
-    }
-    toast.success("Specification added.");
-    setSpec({ specKey: "", specValue: "", unit: "" });
     router.refresh();
   }
 
@@ -315,6 +327,256 @@ export function ProductForm({ product = null, categories = [] }) {
               </label>
             </div>
 
+            <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#183F20]/15 bg-[#F7F7EF] p-4">
+              <div>
+                <p className="text-sm font-semibold text-[#183F20]">
+                  Rich Product Page Sections (Highlights, Applications, Quality &amp; FAQs)
+                </p>
+                <p className="text-xs text-stone-600">
+                  All sections below are stored in the database and editable per product.
+                </p>
+              </div>
+              <Button type="button" variant="outline" size="sm" onClick={handleFillTemplate}>
+                <Sparkles className="mr-1.5 h-3.5 w-3.5" />
+                Fill Recommended Template
+              </Button>
+            </div>
+
+            {/* Key Highlights */}
+            <div className="sm:col-span-2 space-y-2 rounded-xl border border-stone-200 p-4">
+              <div className="flex items-center justify-between">
+                <label className="text-sm font-semibold text-[#183F20]">
+                  Key Highlights ({form.detail_sections.highlights.length})
+                </label>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setForm((prev) => ({
+                      ...prev,
+                      detail_sections: {
+                        ...prev.detail_sections,
+                        highlights: [
+                          ...prev.detail_sections.highlights,
+                          { label: "", value: "" },
+                        ],
+                      },
+                    }))
+                  }
+                  className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#245C28] hover:underline"
+                >
+                  <Plus className="h-3.5 w-3.5" /> Add Highlight
+                </button>
+              </div>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {form.detail_sections.highlights.map((h, i) => (
+                  <div key={i} className="flex items-center gap-2">
+                    <input
+                      value={h.label}
+                      onChange={(e) => {
+                        const next = [...form.detail_sections.highlights];
+                        next[i] = { ...next[i], label: e.target.value };
+                        setForm((p) => ({
+                          ...p,
+                          detail_sections: { ...p.detail_sections, highlights: next },
+                        }));
+                      }}
+                      placeholder="Label (e.g. Grade)"
+                      className="w-1/3 rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs"
+                    />
+                    <input
+                      value={h.value}
+                      onChange={(e) => {
+                        const next = [...form.detail_sections.highlights];
+                        next[i] = { ...next[i], value: e.target.value };
+                        setForm((p) => ({
+                          ...p,
+                          detail_sections: { ...p.detail_sections, highlights: next },
+                        }));
+                      }}
+                      placeholder="Value (e.g. Grade A+)"
+                      className="flex-1 rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = form.detail_sections.highlights.filter((_, idx) => idx !== i);
+                        setForm((p) => ({
+                          ...p,
+                          detail_sections: { ...p.detail_sections, highlights: next },
+                        }));
+                      }}
+                      className="cursor-pointer p-1 text-red-600 hover:text-red-700"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Application Cards */}
+            <div className="sm:col-span-2 space-y-2 rounded-xl border border-stone-200 p-4">
+              <div className="flex items-center justify-between">
+                <label className="text-sm font-semibold text-[#183F20]">
+                  Application Cards ({form.detail_sections.applications.length})
+                </label>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setForm((prev) => ({
+                      ...prev,
+                      detail_sections: {
+                        ...prev.detail_sections,
+                        applications: [
+                          ...prev.detail_sections.applications,
+                          { title: "", desc: "" },
+                        ],
+                      },
+                    }))
+                  }
+                  className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#245C28] hover:underline"
+                >
+                  <Plus className="h-3.5 w-3.5" /> Add Application
+                </button>
+              </div>
+              <div className="space-y-2">
+                {form.detail_sections.applications.map((app, i) => (
+                  <div key={i} className="grid gap-2 sm:grid-cols-12 items-start">
+                    <input
+                      value={app.title}
+                      onChange={(e) => {
+                        const next = [...form.detail_sections.applications];
+                        next[i] = { ...next[i], title: e.target.value };
+                        setForm((p) => ({
+                          ...p,
+                          detail_sections: { ...p.detail_sections, applications: next },
+                        }));
+                      }}
+                      placeholder="Title (e.g. Spice Blends)"
+                      className="rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs sm:col-span-4"
+                    />
+                    <input
+                      value={app.desc}
+                      onChange={(e) => {
+                        const next = [...form.detail_sections.applications];
+                        next[i] = { ...next[i], desc: e.target.value };
+                        setForm((p) => ({
+                          ...p,
+                          detail_sections: { ...p.detail_sections, applications: next },
+                        }));
+                      }}
+                      placeholder="Description..."
+                      className="rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs sm:col-span-7"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = form.detail_sections.applications.filter((_, idx) => idx !== i);
+                        setForm((p) => ({
+                          ...p,
+                          detail_sections: { ...p.detail_sections, applications: next },
+                        }));
+                      }}
+                      className="cursor-pointer p-1.5 text-red-600 hover:text-red-700 sm:col-span-1"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Quality & Standards */}
+            <div className="sm:col-span-2 space-y-2 rounded-xl border border-stone-200 p-4">
+              <label className="text-sm font-semibold text-[#183F20]">
+                Quality &amp; Standards (one bullet per line)
+              </label>
+              <textarea
+                rows={4}
+                value={form.detail_sections.qualityPoints.join("\n")}
+                onChange={(e) =>
+                  setForm((p) => ({
+                    ...p,
+                    detail_sections: {
+                      ...p.detail_sections,
+                      qualityPoints: e.target.value.split("\n"),
+                    },
+                  }))
+                }
+                placeholder="Enter quality standards, one per line..."
+                className="w-full rounded-lg border border-stone-300 px-3 py-2 text-xs"
+              />
+            </div>
+
+            {/* FAQs */}
+            <div className="sm:col-span-2 space-y-2 rounded-xl border border-stone-200 p-4">
+              <div className="flex items-center justify-between">
+                <label className="text-sm font-semibold text-[#183F20]">
+                  Frequently Asked Questions ({form.detail_sections.faqs.length})
+                </label>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setForm((prev) => ({
+                      ...prev,
+                      detail_sections: {
+                        ...prev.detail_sections,
+                        faqs: [...prev.detail_sections.faqs, { q: "", a: "" }],
+                      },
+                    }))
+                  }
+                  className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#245C28] hover:underline"
+                >
+                  <Plus className="h-3.5 w-3.5" /> Add FAQ
+                </button>
+              </div>
+              <div className="space-y-2">
+                {form.detail_sections.faqs.map((faq, i) => (
+                  <div key={i} className="grid gap-2 sm:grid-cols-12 items-start">
+                    <input
+                      value={faq.q}
+                      onChange={(e) => {
+                        const next = [...form.detail_sections.faqs];
+                        next[i] = { ...next[i], q: e.target.value };
+                        setForm((p) => ({
+                          ...p,
+                          detail_sections: { ...p.detail_sections, faqs: next },
+                        }));
+                      }}
+                      placeholder="Question..."
+                      className="rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs sm:col-span-5"
+                    />
+                    <input
+                      value={faq.a}
+                      onChange={(e) => {
+                        const next = [...form.detail_sections.faqs];
+                        next[i] = { ...next[i], a: e.target.value };
+                        setForm((p) => ({
+                          ...p,
+                          detail_sections: { ...p.detail_sections, faqs: next },
+                        }));
+                      }}
+                      placeholder="Answer..."
+                      className="rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs sm:col-span-6"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = form.detail_sections.faqs.filter((_, idx) => idx !== i);
+                        setForm((p) => ({
+                          ...p,
+                          detail_sections: { ...p.detail_sections, faqs: next },
+                        }));
+                      }}
+                      className="cursor-pointer p-1.5 text-red-600 hover:text-red-700 sm:col-span-1"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
             <div className="sm:col-span-2">
               <Button type="submit" disabled={saving}>
                 {saving ? "Saving..." : product ? "Save Product Changes" : "Create Product"}
@@ -324,195 +586,157 @@ export function ProductForm({ product = null, categories = [] }) {
         </CardContent>
       </Card>
 
+      {/* Product Images */}
       {product?.id ? (
-        <>
-          {/* Images */}
-          <Card>
-            <CardHeader>
-              <h3 className="text-base font-semibold text-[#183F20]">Product Images</h3>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid gap-3 sm:grid-cols-4">
-                {(product.product_images || []).map((img) => (
-                  <div key={img.id} className="relative overflow-hidden rounded-lg border border-stone-200">
-                    <img src={img.image_url} alt={img.alt_text || product.name} className="h-32 w-full object-cover" />
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        await deleteProductImageAction(img.id);
-                        router.refresh();
-                      }}
-                      className="absolute top-2 right-2 rounded bg-white/90 p-1 text-red-600 shadow"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-                ))}
+        <Card className="overflow-hidden rounded-3xl border-stone-200/80 shadow-xs">
+            <CardHeader className="border-b border-stone-100 bg-[#F7F7EF]/80 px-6 py-4">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#183F20] text-[#E2B448]">
+                  <ImagePlus className="h-4 w-4" />
+                </span>
+                <div>
+                  <h3 className="text-sm font-bold text-[#183F20]">Product Images</h3>
+                  <p className="text-xs text-stone-500">
+                    Upload a product photo or paste an image URL
+                  </p>
+                </div>
               </div>
-              <form onSubmit={handleImageUpload} className="grid gap-3 sm:grid-cols-4">
-                <input type="file" name="file" accept="image/*" className="text-sm" />
-                <input name="imageUrl" placeholder="Or paste image URL" className="rounded-lg border border-stone-300 px-3 py-2 text-sm" />
-                <input name="altText" placeholder="Alt text" className="rounded-lg border border-stone-300 px-3 py-2 text-sm" />
-                <Button type="submit">Add Image</Button>
-              </form>
-            </CardContent>
-          </Card>
-
-          {/* Variants */}
-          <Card>
-            <CardHeader>
-              <h3 className="text-base font-semibold text-[#183F20]">B2C Pack-Size Variants</h3>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                {(product.product_variants || []).map((v) => (
-                  <div key={v.id} className="flex items-center justify-between rounded-lg border border-stone-200 px-4 py-2 text-sm">
-                    <span>
-                      <strong>{v.label}</strong> ({v.pack_size} {v.unit}) — {v.currency} {v.b2c_price}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        await deleteProductVariantAction(v.id);
-                        router.refresh();
-                      }}
-                      className="text-red-600"
+            <CardContent className="space-y-5 p-6">
+              {(product.product_images || []).length > 0 ? (
+                <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
+                  {(product.product_images || []).map((img) => (
+                    <div
+                      key={img.id}
+                      className="group relative overflow-hidden rounded-2xl border border-stone-200 bg-[#F9F9F4] shadow-xs"
                     >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-              <form onSubmit={handleAddVariant} className="grid gap-3 sm:grid-cols-5">
-                <input
-                  value={variant.label}
-                  onChange={(e) => setVariant({ ...variant, label: e.target.value })}
-                  placeholder="Label (e.g. 500g Pouch)"
-                  className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                  required
-                />
-                <input
-                  type="number"
-                  step="0.01"
-                  value={variant.packSize}
-                  onChange={(e) => setVariant({ ...variant, packSize: e.target.value })}
-                  placeholder="Size"
-                  className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                  required
-                />
-                <select
-                  value={variant.unit}
-                  onChange={(e) => setVariant({ ...variant, unit: e.target.value })}
-                  className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm"
-                >
-                  {UNITS.map((u) => (
-                    <option key={u} value={u}>{u}</option>
+                      <img
+                        src={img.image_url}
+                        alt={img.alt_text || product.name}
+                        className="h-36 w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                      <button
+                        type="button"
+                        title="Delete image"
+                        onClick={async () => {
+                          await deleteProductImageAction(img.id);
+                          router.refresh();
+                        }}
+                        className="absolute right-2.5 top-2.5 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl bg-white/95 text-red-600 shadow-sm transition-colors hover:bg-red-600 hover:text-white"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
                   ))}
-                </select>
+                </div>
+              ) : (
+                <p className="rounded-2xl border border-dashed border-stone-200 bg-[#F9F9F4] px-4 py-6 text-center text-xs text-stone-500">
+                  No images uploaded yet.
+                </p>
+              )}
+
+              <form
+                onSubmit={handleImageUpload}
+                className="grid items-center gap-3 rounded-2xl border border-stone-200/80 bg-[#F9F9F4] p-4 sm:grid-cols-12"
+              >
                 <input
-                  type="number"
-                  step="0.01"
-                  value={variant.price}
-                  onChange={(e) => setVariant({ ...variant, price: e.target.value })}
-                  placeholder="Price (INR)"
-                  className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                  required
+                  type="file"
+                  name="file"
+                  accept="image/*"
+                  className="text-xs text-stone-600 file:mr-3 file:cursor-pointer file:rounded-xl file:border-0 file:bg-[#183F20]/10 file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-[#183F20] hover:file:bg-[#183F20] hover:file:text-white sm:col-span-4"
                 />
-                <Button type="submit">Add Variant</Button>
+                <input
+                  name="imageUrl"
+                  placeholder="Or paste image URL..."
+                  className="rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-[#183F20] placeholder:text-stone-400 focus:border-[#E2B448] focus:outline-none sm:col-span-4"
+                />
+                <input
+                  name="altText"
+                  placeholder="Alt text (optional)"
+                  className="rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-[#183F20] placeholder:text-stone-400 focus:border-[#E2B448] focus:outline-none sm:col-span-2"
+                />
+                <Button type="submit" className="w-full sm:col-span-2">
+                  <Plus className="h-4 w-4" />
+                  Add Image
+                </Button>
               </form>
             </CardContent>
           </Card>
+      ) : null}
 
-          {/* Verified Specifications */}
-          <Card>
-            <CardHeader>
-              <h3 className="text-base font-semibold text-[#183F20]">Verified Technical Specifications</h3>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                {(product.product_specifications || []).map((s) => (
-                  <div key={s.id} className="flex items-center justify-between rounded-lg border border-stone-200 px-4 py-2 text-sm">
-                    <span>
-                      <strong>{s.spec_key}:</strong> {s.spec_value} {s.unit || ""}
-                    </span>
+      {/* Technical Specifications */}
+      {product?.id ? (
+        <Card className="overflow-hidden rounded-3xl border-stone-200/80 shadow-xs">
+          <CardHeader className="border-b border-stone-100 bg-[#F7F7EF]/80 px-6 py-4">
+            <h3 className="text-sm font-bold text-[#183F20]">
+              Technical Specifications ({(product.product_specifications || []).length})
+            </h3>
+          </CardHeader>
+          <CardContent className="space-y-4 p-6">
+            {(product.product_specifications || []).length > 0 ? (
+              <div className="divide-y divide-stone-100 rounded-2xl border border-stone-200">
+                {(product.product_specifications || []).map((spec) => (
+                  <div
+                    key={spec.id}
+                    className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm"
+                  >
+                    <div className="flex flex-wrap gap-2">
+                      <span className="font-semibold text-[#183F20]">
+                        {spec.spec_key}:
+                      </span>
+                      <span className="text-stone-700">
+                        {spec.spec_value} {spec.unit || ""}
+                      </span>
+                    </div>
                     <button
                       type="button"
                       onClick={async () => {
-                        await deleteProductSpecAction(s.id);
+                        await deleteProductSpecAction(spec.id);
+                        toast.success("Specification removed.");
                         router.refresh();
                       }}
-                      className="text-red-600"
+                      className="cursor-pointer p-1 text-red-600 hover:text-red-700"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
                 ))}
               </div>
-              <form onSubmit={handleAddSpec} className="grid gap-3 sm:grid-cols-4">
-                <input
-                  value={spec.specKey}
-                  onChange={(e) => setSpec({ ...spec, specKey: e.target.value })}
-                  placeholder="Parameter (e.g. Moisture)"
-                  className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                  required
-                />
-                <input
-                  value={spec.specValue}
-                  onChange={(e) => setSpec({ ...spec, specValue: e.target.value })}
-                  placeholder="Value (e.g. < 5.0)"
-                  className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                  required
-                />
-                <input
-                  value={spec.unit}
-                  onChange={(e) => setSpec({ ...spec, unit: e.target.value })}
-                  placeholder="Unit (e.g. %)"
-                  className="rounded-lg border border-stone-300 px-3 py-2 text-sm"
-                />
-                <Button type="submit">Add Specification</Button>
-              </form>
-            </CardContent>
-          </Card>
+            ) : (
+              <p className="text-xs text-stone-500">No specifications added yet.</p>
+            )}
 
-          {/* Specification PDFs */}
-          <Card>
-            <CardHeader>
-              <h3 className="text-base font-semibold text-[#183F20]">Specification PDFs</h3>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                {(product.documents || []).map((doc) => (
-                  <div key={doc.id} className="flex items-center justify-between rounded-lg border border-stone-200 px-4 py-2 text-sm">
-                    <a href={doc.file_url} target="_blank" rel="noreferrer" className="font-medium text-[#245C28] hover:underline">
-                      {doc.title} ({doc.document_type})
-                    </a>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        await deleteProductDocumentAction(doc.id);
-                        router.refresh();
-                      }}
-                      className="text-red-600"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-              <form onSubmit={handleDocumentUpload} className="grid gap-3 sm:grid-cols-4">
-                <input name="title" placeholder="Document title" className="rounded-lg border border-stone-300 px-3 py-2 text-sm" required />
-                <select name="documentType" className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm">
-                  <option value="spec_sheet">Spec Sheet</option>
-                  <option value="coa">COA</option>
-                  <option value="msds">MSDS</option>
-                  <option value="brochure">Brochure</option>
-                </select>
-                <input type="file" name="file" accept="application/pdf" className="text-sm" required />
-                <Button type="submit">Upload PDF</Button>
-              </form>
-            </CardContent>
-          </Card>
-        </>
+            <form
+              onSubmit={handleAddSpec}
+              className="grid items-center gap-3 rounded-2xl border border-stone-200/80 bg-[#F9F9F4] p-4 sm:grid-cols-12"
+            >
+              <input
+                value={specKey}
+                onChange={(e) => setSpecKey(e.target.value)}
+                placeholder="Spec Key (e.g. Moisture)"
+                className="rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm sm:col-span-4"
+                required
+              />
+              <input
+                value={specValue}
+                onChange={(e) => setSpecValue(e.target.value)}
+                placeholder="Value (e.g. < 6.0%)"
+                className="rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm sm:col-span-4"
+                required
+              />
+              <input
+                value={specUnit}
+                onChange={(e) => setSpecUnit(e.target.value)}
+                placeholder="Unit (optional)"
+                className="rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm sm:col-span-2"
+              />
+              <Button type="submit" disabled={addingSpec} className="w-full sm:col-span-2">
+                <Plus className="h-4 w-4" />
+                Add
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
       ) : null}
     </div>
   );

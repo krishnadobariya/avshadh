@@ -32,12 +32,12 @@ export function Footer() {
             <Link
               href="/"
               aria-label={`${siteConfig.name} Home`}
-              className="inline-flex h-12 w-40 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-[#F7F7EF] px-3 shadow-md"
+              className="inline-flex shrink-0 items-center justify-start"
             >
               <img
-                src={siteConfig.logoPath}
+                src="/images/avshdh-logo-offwhite-tight.png"
                 alt={siteConfig.name}
-                className="h-full w-full scale-[2.2] object-contain object-center"
+                className="h-12 w-auto object-contain object-left drop-shadow-sm sm:h-14"
               />
             </Link>
             <p className="max-w-md text-xs leading-relaxed text-[#F7F7EF]/80 sm:text-sm">
@@ -65,7 +65,7 @@ export function Footer() {
         {/* Clean 4-Column Editorial Grid */}
         <div className="grid gap-8 py-8 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <h4 className="font-serif text-sm font-bold text-[#E2B448]">
+            <h4 className="font-sans text-sm font-bold tracking-wide text-[#E2B448]">
               Supply &amp; Standards
             </h4>
             <ul className="mt-3 space-y-2 text-xs text-[#F7F7EF]/80">
@@ -89,7 +89,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="font-serif text-sm font-bold text-[#E2B448]">
+            <h4 className="font-sans text-sm font-bold tracking-wide text-[#E2B448]">
               Company
             </h4>
             <ul className="mt-3 space-y-2 text-xs text-[#F7F7EF]/80">
@@ -123,7 +123,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="font-serif text-sm font-bold text-[#E2B448]">
+            <h4 className="font-sans text-sm font-bold tracking-wide text-[#E2B448]">
               Products
             </h4>
             <ul className="mt-3 space-y-2 text-xs text-[#F7F7EF]/80">
@@ -160,7 +160,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="font-serif text-sm font-bold text-[#E2B448]">
+            <h4 className="font-sans text-sm font-bold tracking-wide text-[#E2B448]">
               Direct Desk
             </h4>
             <ul className="mt-3 space-y-2 text-xs text-[#F7F7EF]/80">
@@ -170,14 +170,6 @@ export function Footer() {
                   className="transition-colors hover:text-[#E2B448]"
                 >
                   {siteConfig.contact.email}
-                </a>
-              </li>
-              <li>
-                <a
-                  href={`mailto:${siteConfig.contact.exportEmail}`}
-                  className="transition-colors hover:text-[#E2B448]"
-                >
-                  {siteConfig.contact.exportEmail}
                 </a>
               </li>
               <li>

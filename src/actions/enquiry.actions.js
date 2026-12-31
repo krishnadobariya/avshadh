@@ -24,13 +24,21 @@ export async function submitWholesaleEnquiry(rawInput) {
 
   try {
     const { user } = await getCurrentUser();
-    const enquiry = await createWholesaleEnquiry(validation.data, user?.id || null);
+    const payload = {
+      ...validation.data,
+      companyName:
+        validation.data.companyName ||
+        (validation.data.customerSegment === "b2c"
+          ? "Retail / Individual Buyer"
+          : validation.data.contactName),
+    };
+    const enquiry = await createWholesaleEnquiry(payload, user?.id || null);
     await notifyEnquirySubmitted(enquiry);
     revalidatePath("/admin/enquiries");
     revalidatePath("/wholesale/enquiries");
     return actionSuccess(
       enquiry,
-      "Your bulk enquiry has been submitted. Our export & wholesale team will respond shortly."
+      "Your enquiry has been submitted. Our team will respond with a quotation shortly."
     );
   } catch (err) {
     return actionError(err);

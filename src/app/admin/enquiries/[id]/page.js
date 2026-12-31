@@ -116,7 +116,7 @@ async function AdminEnquiryDetailContent({ paramsPromise }) {
               <div key={q.id} className="space-y-2 p-5 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <p className="font-serif text-base font-bold text-[#183F20]">
+                    <p className="font-sans text-base font-bold tabular-nums text-[#183F20]">
                       #{q.quotation_number} —{" "}
                       {formatCurrency(q.total_amount, q.currency)}
                     </p>

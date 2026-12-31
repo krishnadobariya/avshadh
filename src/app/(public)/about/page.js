@@ -20,7 +20,7 @@ const CORE_COLLECTION = [
     href: "/products#full-range",
   },
   {
-    title: "Corn & Rice DDGS",
+    title: "DDGS (Animal Feed)",
     subtitle: "DAIRY • POULTRY • AQUA FEED",
     image: "/images/about-ddgs-grain.jpg",
     href: "/ddgs-supplier",
@@ -183,7 +183,7 @@ export default function AboutPage() {
               <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#245C28]">
                 Our Craft &amp; Sourcing
               </p>
-              <h2 className="font-serif text-3xl font-bold leading-tight text-[#183F20] sm:text-4xl">
+              <h2 className="font-sans text-3xl font-bold leading-tight tracking-tight text-[#183F20] sm:text-4xl">
                 Clean Farms to Consistent Supply
               </h2>
               <p className="text-sm leading-relaxed text-stone-600">
@@ -236,7 +236,7 @@ export default function AboutPage() {
               <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#E2B448]">
                 Our Collection
               </p>
-              <h2 className="font-serif text-3xl font-bold leading-tight text-white sm:text-4xl">
+              <h2 className="font-sans text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl">
                 Core Ingredient Selection
               </h2>
               <p className="text-xs leading-relaxed text-[#F7F7EF]/80 sm:text-sm">
@@ -270,7 +270,7 @@ export default function AboutPage() {
                     />
                   </div>
                   <div className="p-4 text-center">
-                    <h3 className="font-serif text-base font-bold text-white">
+                    <h3 className="font-sans text-base font-bold text-white">
                       {item.title}
                     </h3>
                     <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#E2B448]">
@@ -290,7 +290,7 @@ export default function AboutPage() {
           <div className="grid items-center gap-10 lg:grid-cols-12">
             {/* Left Copy */}
             <div className="space-y-4 lg:col-span-5">
-              <h2 className="font-serif text-3xl font-bold leading-tight text-[#183F20] sm:text-4xl">
+              <h2 className="font-sans text-3xl font-bold leading-tight tracking-tight text-[#183F20] sm:text-4xl">
                 Our Supply Standards
               </h2>
               <p className="text-sm leading-relaxed text-stone-600">
@@ -351,9 +351,9 @@ export default function AboutPage() {
               Built for B2B &amp; B2C Buyers
             </h2>
             <p className="max-w-lg text-sm leading-relaxed text-[#F7F7EF]/80">
-              Whether you are ordering resealable home kitchen packs across
-              India or container-load exports with FOB/CIF documentation,
-              AVSHDH ORGANICS delivers reliable, batch-consistent supply.
+              Whether you are ordering retail packs across India or
+              container-load international exports, AVSHDH ORGANICS delivers
+              reliable, batch-consistent supply.
             </p>
             <div className="pt-2">
               <Link

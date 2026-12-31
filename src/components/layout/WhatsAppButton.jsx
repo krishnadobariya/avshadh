@@ -7,7 +7,7 @@ export function WhatsAppButton() {
   if (pathname?.startsWith("/admin")) return null;
 
   const rawNumber =
-    process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "910000000000";
+    process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "917359266934";
   const digits = rawNumber.replace(/\D/g, "");
   const href = `https://wa.me/${digits}?text=${encodeURIComponent(
     "Hello AVSHDH ORGANICS, I would like to enquire about your products."

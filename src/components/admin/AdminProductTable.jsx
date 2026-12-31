@@ -186,24 +186,12 @@ export function AdminProductTable({ products = [] }) {
                     </p>
 
                     <div className="mt-3 flex items-center justify-between border-t border-stone-100 pt-3 text-xs">
-                      <div>
-                        <p className="text-[10px] uppercase text-stone-400">
-                          B2C Starting
-                        </p>
-                        <p className="font-bold text-[#183F20]">
-                          {product.retail_price !== null
-                            ? formatCurrency(product.retail_price, product.currency)
-                            : "Quote only"}
-                        </p>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-[10px] uppercase text-stone-400">
-                          B2B MOQ
-                        </p>
-                        <p className="font-semibold text-stone-700">
-                          {product.moq || "—"}
-                        </p>
-                      </div>
+                      <span className="text-[11px] font-medium text-stone-500">
+                        B2B MOQ
+                      </span>
+                      <span className="font-semibold text-stone-700">
+                        {product.moq || "On Enquiry"}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -267,7 +255,6 @@ export function AdminProductTable({ products = [] }) {
                 <tr>
                   <th className="px-5 py-3.5">Product</th>
                   <th className="px-5 py-3.5">Category</th>
-                  <th className="px-5 py-3.5">B2C Starting</th>
                   <th className="px-5 py-3.5">B2B MOQ</th>
                   <th className="px-5 py-3.5">Status</th>
                   <th className="px-5 py-3.5 text-right">Actions</th>
@@ -304,13 +291,8 @@ export function AdminProductTable({ products = [] }) {
                           {product.category || "—"}
                         </span>
                       </td>
-                      <td className="px-5 py-3.5 font-semibold text-[#183F20]">
-                        {product.retail_price !== null
-                          ? formatCurrency(product.retail_price, product.currency)
-                          : "Quote only"}
-                      </td>
                       <td className="px-5 py-3.5 text-stone-600">
-                        {product.moq || "—"}
+                        {product.moq || "On Enquiry"}
                       </td>
                       <td className="px-5 py-3.5">
                         <span

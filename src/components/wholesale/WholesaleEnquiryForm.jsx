@@ -42,6 +42,7 @@ const EXPORT_COUNTRIES = [
 
 export function WholesaleEnquiryForm({ products = [], initialProduct = "", defaultProfile = null }) {
   const [serverError, setServerError] = useState("");
+  const [customCountry, setCustomCountry] = useState("");
   const {
     register,
     handleSubmit,
@@ -52,18 +53,20 @@ export function WholesaleEnquiryForm({ products = [], initialProduct = "", defau
   } = useForm({
     resolver: zodResolver(wholesaleEnquirySchema),
     defaultValues: {
+      customerSegment: "b2b",
       enquiryType: ENQUIRY_TYPES.DOMESTIC_B2B,
       companyName: defaultProfile?.company_name || "",
       contactName: defaultProfile?.full_name || "",
       email: defaultProfile?.email || "",
       phone: defaultProfile?.phone || "",
       country: defaultProfile?.country || "India",
-      productInterest: initialProduct || products[0]?.name || "",
+      productInterest: initialProduct || "",
       quantityMt: 1,
       unit: "Metric Ton",
     },
   });
 
+  const selectedSegment = watch("customerSegment");
   const selectedEnquiryType = watch("enquiryType");
   const selectedUnit = watch("unit");
   const selectedProduct = watch("productInterest");
@@ -73,7 +76,18 @@ export function WholesaleEnquiryForm({ products = [], initialProduct = "", defau
 
   async function onSubmit(values) {
     setServerError("");
-    const result = await submitWholesaleEnquiry(values);
+    if (values.country === "Other" && customCountry.trim().length < 2) {
+      setServerError("Please enter your destination country.");
+      toast.error("Please enter your destination country.");
+      return;
+    }
+
+    const payload = {
+      ...values,
+      country: values.country === "Other" ? customCountry.trim() : values.country,
+    };
+
+    const result = await submitWholesaleEnquiry(payload);
 
     if (!result.ok) {
       setServerError(result.error || "Failed to send your request.");
@@ -82,6 +96,7 @@ export function WholesaleEnquiryForm({ products = [], initialProduct = "", defau
     }
 
     toast.success(result.message || "Quote request sent! We will reply within 24 hours.");
+    setCustomCountry("");
     reset();
   }
 
@@ -96,13 +111,13 @@ export function WholesaleEnquiryForm({ products = [], initialProduct = "", defau
         <div className="border-b border-stone-100 pb-6">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF2E6] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#183F20]">
             <Sparkles className="h-3.5 w-3.5 text-[#C6A64B]" />
-            Bulk Order &amp; Export Quote
+            B2B &amp; B2C Product Enquiry
           </span>
           <h2 className="mt-3 font-serif text-2xl font-bold tracking-tight text-[#183F20] sm:text-3xl">
-            Get a Bulk Price Quote
+            Request a Product &amp; Price Quote
           </h2>
           <p className="mt-1.5 text-sm text-stone-600">
-            Tell us what you need for DDGS cattle feed or dehydrated fruit and vegetable powders.
+            Enquire for personal retail packs (B2C) or bulk wholesale &amp; global export orders (B2B) across DDGS and dehydrated powders.
           </p>
         </div>
 
@@ -123,12 +138,53 @@ export function WholesaleEnquiryForm({ products = [], initialProduct = "", defau
               <span className="h-px flex-1 bg-stone-100" />
             </div>
 
+            <div className="grid grid-cols-2 gap-2 rounded-2xl border border-stone-200 bg-[#F9F9F4] p-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setValue("customerSegment", "b2b");
+                  setValue("unit", "Metric Ton");
+                }}
+                className={`flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-all sm:text-sm ${
+                  selectedSegment === "b2b"
+                    ? "bg-[#183F20] text-white shadow-xs"
+                    : "text-[#183F20]/70 hover:bg-white"
+                }`}
+              >
+                <Package className="h-3.5 w-3.5 text-[#E2B448]" />
+                Business / Bulk (B2B)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setValue("customerSegment", "b2c");
+                  setValue("unit", "Kilogram");
+                }}
+                className={`flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-all sm:text-sm ${
+                  selectedSegment === "b2c"
+                    ? "bg-[#183F20] text-white shadow-xs"
+                    : "text-[#183F20]/70 hover:bg-white"
+                }`}
+              >
+                <Sparkles className="h-3.5 w-3.5 text-[#E2B448]" />
+                Personal / Retail (B2C)
+              </button>
+            </div>
+
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <label className={labelClass}>Company or Farm Name</label>
+                <label className={labelClass}>
+                  {selectedSegment === "b2c"
+                    ? "Company / Organization (Optional)"
+                    : "Company or Farm Name"}
+                </label>
                 <input
                   {...register("companyName")}
-                  placeholder="e.g. Bharat Foods Pvt Ltd"
+                  placeholder={
+                    selectedSegment === "b2c"
+                      ? "Optional for personal orders"
+                      : "e.g. Bharat Foods Pvt Ltd"
+                  }
                   className={inputClass}
                 />
                 {errors.companyName ? (
@@ -224,14 +280,66 @@ export function WholesaleEnquiryForm({ products = [], initialProduct = "", defau
                 </div>
               </div>
 
+              <div className="space-y-2 sm:col-span-2">
+                <label className={labelClass}>Which Product do you need?</label>
+                {products.length > 0 ? (
+                  <select {...register("productInterest")} className={inputClass}>
+                    <option value="">Select a product...</option>
+                    {products.map((p) => (
+                      <option key={p.id} value={p.name}>{p.name}</option>
+                    ))}
+                  </select>
+                ) : (
+                  <>
+                    <input
+                      {...register("productInterest")}
+                      placeholder="Type a product name or tap one below..."
+                      className={inputClass}
+                    />
+                    <div className="flex flex-wrap gap-1.5 pt-0.5">
+                      {QUICK_PRODUCTS.map((item) => {
+                        const active = selectedProduct === item;
+                        return (
+                          <button
+                            key={item}
+                            type="button"
+                            onClick={() => setValue("productInterest", item, { shouldValidate: true })}
+                            className={`rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors ${
+                              active
+                                ? "border-[#183F20] bg-[#183F20] text-white"
+                                : "border-stone-200 bg-[#F9F9F4] text-[#183F20]/80 hover:border-[#E2B448] hover:bg-[#E2B448]/15"
+                            }`}
+                          >
+                            {item}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
+                {errors.productInterest ? (
+                  <p className="text-xs text-red-600">{errors.productInterest.message}</p>
+                ) : null}
+              </div>
+
               {selectedEnquiryType === ENQUIRY_TYPES.INTERNATIONAL_EXPORT ? (
-                <div className="space-y-1.5">
+                <div className="space-y-2">
                   <label className={labelClass}>Destination Country</label>
                   <select {...register("country")} className={inputClass}>
                     {EXPORT_COUNTRIES.map((c) => (
                       <option key={c} value={c}>{c}</option>
                     ))}
                   </select>
+                  {selectedCountry === "Other" ? (
+                    <input
+                      type="text"
+                      value={customCountry}
+                      onChange={(e) => setCustomCountry(e.target.value)}
+                      placeholder="Enter your country name..."
+                      className={inputClass}
+                      required
+                    />
+                  ) : null}
                   {errors.country ? (
                     <p className="text-xs text-red-600">{errors.country.message}</p>
                   ) : null}
@@ -280,47 +388,6 @@ export function WholesaleEnquiryForm({ products = [], initialProduct = "", defau
                   </div>
                 </div>
               </div>
-
-              <div className="space-y-2 sm:col-span-2">
-                <label className={labelClass}>Which Product do you need?</label>
-                {products.length > 0 ? (
-                  <select {...register("productInterest")} className={inputClass}>
-                    {products.map((p) => (
-                      <option key={p.id} value={p.name}>{p.name}</option>
-                    ))}
-                  </select>
-                ) : (
-                  <>
-                    <input
-                      {...register("productInterest")}
-                      placeholder="Type a product name or tap one below..."
-                      className={inputClass}
-                    />
-                    <div className="flex flex-wrap gap-1.5 pt-0.5">
-                      {QUICK_PRODUCTS.map((item) => {
-                        const active = selectedProduct === item;
-                        return (
-                          <button
-                            key={item}
-                            type="button"
-                            onClick={() => setValue("productInterest", item, { shouldValidate: true })}
-                            className={`rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors ${
-                              active
-                                ? "border-[#183F20] bg-[#183F20] text-white"
-                                : "border-stone-200 bg-[#F9F9F4] text-[#183F20]/80 hover:border-[#E2B448] hover:bg-[#E2B448]/15"
-                            }`}
-                          >
-                            {item}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </>
-                )}
-                {errors.productInterest ? (
-                  <p className="text-xs text-red-600">{errors.productInterest.message}</p>
-                ) : null}
-              </div>
             </div>
           </div>
 
@@ -339,7 +406,11 @@ export function WholesaleEnquiryForm({ products = [], initialProduct = "", defau
                 <label className={labelClass}>Bag / Packing Size</label>
                 <input
                   {...register("packagingRequirement")}
-                  placeholder="e.g. 25 kg kraft bag, 50 kg PP sack"
+                  placeholder={
+                    selectedSegment === "b2c"
+                      ? "e.g. 250g pouch, 500g pack, 1 kg pack"
+                      : "e.g. 25 kg kraft bag, 50 kg PP sack"
+                  }
                   className={inputClass}
                 />
               </div>
@@ -467,18 +538,11 @@ export function WholesaleEnquiryForm({ products = [], initialProduct = "", defau
               Talk to Our Team Directly
             </p>
             <a
-              href="mailto:exports@avshdhorganics.com"
+              href="mailto:avshdhorganics@gmail.com"
               className="mt-2 flex items-center gap-2 font-medium text-white hover:text-[#E2B448]"
             >
               <Mail className="h-3.5 w-3.5 text-[#E2B448]" />
-              exports@avshdhorganics.com
-            </a>
-            <a
-              href="mailto:sales@avshdhorganics.com"
-              className="mt-1 flex items-center gap-2 text-[#F7F7EF]/75 hover:text-[#E2B448]"
-            >
-              <Mail className="h-3.5 w-3.5 text-[#E2B448]/70" />
-              sales@avshdhorganics.com
+              avshdhorganics@gmail.com
             </a>
           </div>
         </div>

@@ -74,7 +74,7 @@ async function BlogDetailContent({ paramsPromise }) {
             <span className="text-white/80">Published {post.publishedAt}</span>
           </div>
 
-          <h1 className="mt-4 font-serif text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-5xl">
+          <h1 className="mt-4 font-sans text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
             {post.title}
           </h1>
           <p className="mt-4 text-base leading-relaxed text-white/80">
@@ -97,7 +97,7 @@ async function BlogDetailContent({ paramsPromise }) {
         <article className="mt-8 space-y-8 rounded-3xl border border-[#183F20]/10 bg-white p-6 shadow-sm sm:p-10">
           {post.sections.map((section) => (
             <section key={section.heading} className="space-y-3">
-              <h2 className="font-serif text-xl font-bold text-[#183F20] sm:text-2xl">
+              <h2 className="font-sans text-xl font-bold text-[#183F20] sm:text-2xl">
                 {section.heading}
               </h2>
               <p className="text-sm leading-relaxed text-stone-700 sm:text-base">
@@ -126,7 +126,7 @@ async function BlogDetailContent({ paramsPromise }) {
                 <Package className="h-3.5 w-3.5" />
                 Featured Product
               </span>
-              <p className="font-serif text-lg font-bold">
+              <p className="font-sans text-lg font-bold">
                 {post.relatedProductLabel}
               </p>
               <p className="text-xs text-white/75">
@@ -157,7 +157,7 @@ async function BlogDetailContent({ paramsPromise }) {
         {/* More Articles */}
         <div className="mt-12 space-y-5">
           <div className="flex items-center justify-between">
-            <h2 className="font-serif text-2xl font-bold text-[#183F20]">
+            <h2 className="font-sans text-2xl font-bold text-[#183F20]">
               More Awareness &amp; Product Guides
             </h2>
             <Link
@@ -177,7 +177,7 @@ async function BlogDetailContent({ paramsPromise }) {
                 <span className="text-[11px] font-semibold text-[#245C28]">
                   {item.category}
                 </span>
-                <h3 className="mt-1.5 line-clamp-2 font-serif text-base font-bold text-[#183F20] group-hover:text-[#245C28]">
+                <h3 className="mt-1.5 line-clamp-2 font-sans text-base font-bold text-[#183F20] group-hover:text-[#245C28]">
                   {item.title}
                 </h3>
                 <p className="mt-2 text-xs text-stone-500">{item.readTime}</p>

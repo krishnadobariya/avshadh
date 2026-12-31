@@ -93,7 +93,7 @@ export function BlogCatalogClient({ posts = [] }) {
                   {featured.readTime}
                 </span>
               </div>
-              <h2 className="mt-4 font-serif text-2xl font-bold leading-snug text-[#183F20] sm:text-3xl">
+              <h2 className="mt-4 font-sans text-2xl font-bold leading-snug tracking-tight text-[#183F20] sm:text-3xl">
                 {featured.title}
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-[#183F20]/75 sm:text-base">
@@ -155,7 +155,7 @@ export function BlogCatalogClient({ posts = [] }) {
                     <span>•</span>
                     <span>{post.publishedAt}</span>
                   </div>
-                  <h3 className="mt-2.5 line-clamp-2 font-serif text-lg font-bold leading-snug text-[#183F20] transition-colors group-hover:text-[#245C28]">
+                  <h3 className="mt-2.5 line-clamp-2 font-sans text-lg font-bold leading-snug text-[#183F20] transition-colors group-hover:text-[#245C28]">
                     {post.title}
                   </h3>
                   <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[#183F20]/70">

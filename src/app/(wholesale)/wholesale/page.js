@@ -31,22 +31,20 @@ export async function generateMetadata() {
 
 async function DynamicSupplyDivision() {
   await connection();
-  const { data: products } = await getProducts({ channel: "wholesale" });
-  const exportProducts =
-    products && products.length > 0 ? products : AVSHDH_PRODUCT_RANGE;
+  const { data: products, isConfigured } = await getProducts();
+  const exportProducts = isConfigured ? products || [] : AVSHDH_PRODUCT_RANGE;
   return <SupplyDivisionSwitcher products={exportProducts} />;
 }
 
 async function WholesaleContent({ searchParamsPromise }) {
   await connection();
   const params = await searchParamsPromise;
-  const [{ data: products }, { profile }] = await Promise.all([
-    getProducts({ channel: "wholesale" }),
+  const [{ data: products, isConfigured }, { profile }] = await Promise.all([
+    getProducts(),
     getCurrentUser(),
   ]);
 
-  const exportProducts =
-    products && products.length > 0 ? products : AVSHDH_PRODUCT_RANGE;
+  const exportProducts = isConfigured ? products || [] : AVSHDH_PRODUCT_RANGE;
 
   return (
     <div id="quote-form" className="space-y-8">
@@ -196,27 +194,27 @@ export default function WholesalePage({ searchParams }) {
                 <circle cx="140" cy="78" r="5" />
               </svg>
 
-              <div className="mt-4 space-y-2.5">
-                <h1 className="font-serif text-3xl font-semibold italic text-[#5B5E4A] sm:text-4xl">
+              <div className="mt-4 space-y-3">
+                <h1 className="font-serif text-4xl font-semibold italic text-[#5B5E4A] sm:text-5xl">
                   Global Export
                 </h1>
-                <p className="mx-auto max-w-xs text-xs leading-relaxed text-[#6C6F5A] sm:text-sm">
+                <p className="mx-auto max-w-sm text-sm leading-relaxed text-[#6C6F5A] sm:text-base">
                   Direct Indian supply of Corn &amp; Rice DDGS and 15
                   dehydrated &amp; spray-dried powders.
                 </p>
               </div>
 
-              <div className="mt-6 flex w-full flex-col gap-2.5 sm:max-w-xs">
+              <div className="mt-6 flex w-full flex-col gap-3 sm:max-w-xs">
                 <a
                   href="#quote-form"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#6C6F5A] px-6 py-3 text-xs font-semibold text-[#F6EFD8] shadow-sm transition-colors hover:bg-[#183F20]"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#6C6F5A] px-6 py-3.5 text-sm font-semibold text-[#F6EFD8] shadow-sm transition-colors hover:bg-[#183F20]"
                 >
                   Request Export Quote
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-4 w-4" />
                 </a>
                 <Link
                   href="/products#full-range"
-                  className="text-xs font-semibold text-[#5B5E4A] underline-offset-4 hover:underline"
+                  className="text-sm font-semibold text-[#5B5E4A] underline-offset-4 hover:underline"
                 >
                   Browse All Powders →
                 </Link>
@@ -234,28 +232,28 @@ export default function WholesalePage({ searchParams }) {
               </div>
 
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div className="rounded-2xl bg-[#F6EFD8]/95 px-4 py-3 text-center shadow-sm">
-                  <Wheat className="mx-auto h-4 w-4 text-[#6C6F5A]" />
-                  <p className="mt-1 text-[11px] font-bold text-[#183F20]">
+                <div className="rounded-2xl bg-[#F6EFD8]/95 px-4 py-3.5 text-center shadow-sm">
+                  <Wheat className="mx-auto h-5 w-5 text-[#6C6F5A]" />
+                  <p className="mt-1.5 text-xs font-bold text-[#183F20] sm:text-sm">
                     Corn &amp; Rice DDGS
                   </p>
                 </div>
-                <div className="rounded-2xl bg-[#F6EFD8]/95 px-4 py-3 text-center shadow-sm">
-                  <Leaf className="mx-auto h-4 w-4 text-[#6C6F5A]" />
-                  <p className="mt-1 text-[11px] font-bold text-[#183F20]">
+                <div className="rounded-2xl bg-[#F6EFD8]/95 px-4 py-3.5 text-center shadow-sm">
+                  <Leaf className="mx-auto h-5 w-5 text-[#6C6F5A]" />
+                  <p className="mt-1.5 text-xs font-bold text-[#183F20] sm:text-sm">
                     15+ Pure Powders
                   </p>
                 </div>
-                <div className="rounded-2xl bg-[#F6EFD8]/95 px-4 py-3 text-center shadow-sm">
-                  <PackageCheck className="mx-auto h-4 w-4 text-[#6C6F5A]" />
-                  <p className="mt-1 text-[11px] font-bold text-[#183F20]">
+                <div className="rounded-2xl bg-[#F6EFD8]/95 px-4 py-3.5 text-center shadow-sm">
+                  <PackageCheck className="mx-auto h-5 w-5 text-[#6C6F5A]" />
+                  <p className="mt-1.5 text-xs font-bold text-[#183F20] sm:text-sm">
                     25–50 kg Sacks
                   </p>
                 </div>
-                <div className="rounded-2xl bg-[#F6EFD8]/95 px-4 py-3 text-center shadow-sm">
-                  <Globe className="mx-auto h-4 w-4 text-[#6C6F5A]" />
-                  <p className="mt-1 text-[11px] font-bold text-[#183F20]">
-                    FOB &amp; CIF Ports
+                <div className="rounded-2xl bg-[#F6EFD8]/95 px-4 py-3.5 text-center shadow-sm">
+                  <Globe className="mx-auto h-5 w-5 text-[#6C6F5A]" />
+                  <p className="mt-1.5 text-xs font-bold text-[#183F20] sm:text-sm">
+                    Pan-India &amp; Export
                   </p>
                 </div>
               </div>

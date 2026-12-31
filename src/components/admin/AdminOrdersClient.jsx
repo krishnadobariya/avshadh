@@ -7,12 +7,16 @@ import {
   MapPin,
   Package,
   Phone,
+  Plus,
   Search,
   ShoppingBag,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { updateOrderStatusAction } from "@/actions/admin.actions";
+import {
+  createManualOrderAction,
+  updateOrderStatusAction,
+} from "@/actions/admin.actions";
 import { GlobalCustomerChatPanel } from "@/components/admin/GlobalCustomerChatPanel";
 import { formatCurrency, formatDate } from "@/utils/format";
 import { Button } from "@/components/ui/Button";
@@ -71,12 +75,15 @@ function getPaymentStatusClass(status) {
   }
 }
 
-export function AdminOrdersClient({ orders = [] }) {
+export function AdminOrdersClient({ orders = [], products = [] }) {
   const router = useRouter();
   const [channelFilter, setChannelFilter] = useState("all");
   const [query, setQuery] = useState("");
   const [selectedOrderId, setSelectedOrderId] = useState(null);
   const [savingId, setSavingId] = useState(null);
+  const [showAddOrder, setShowAddOrder] = useState(false);
+  const [creatingOrder, setCreatingOrder] = useState(false);
+  const [manualProduct, setManualProduct] = useState(products[0]?.name || "");
 
   // Auto-open drawer if navigated from notification hash (#order-AVS-...)
   useEffect(() => {
@@ -132,6 +139,35 @@ export function AdminOrdersClient({ orders = [] }) {
     router.refresh();
   }
 
+  async function handleCreateOrder(e) {
+    e.preventDefault();
+    setCreatingOrder(true);
+    const fd = new FormData(e.currentTarget);
+    const res = await createManualOrderAction({
+      customerName: fd.get("customerName"),
+      customerEmail: fd.get("customerEmail"),
+      customerPhone: fd.get("customerPhone"),
+      orderChannel: fd.get("orderChannel"),
+      productName: manualProduct || fd.get("customProduct"),
+      quantity: fd.get("quantity"),
+      unit: fd.get("unit"),
+      totalAmount: fd.get("totalAmount"),
+      currency: fd.get("currency"),
+      status: fd.get("status"),
+      paymentStatus: fd.get("paymentStatus"),
+      addressLine: fd.get("addressLine"),
+    });
+    setCreatingOrder(false);
+
+    if (!res.ok) {
+      toast.error(res.error || "Failed to create order.");
+      return;
+    }
+    toast.success(res.message || "Order recorded.");
+    setShowAddOrder(false);
+    router.refresh();
+  }
+
   const inputClass =
     "w-full rounded-xl border border-[#183F20]/15 bg-white px-3.5 py-2.5 text-sm font-medium text-[#183F20] focus:border-[#E2B448] focus:ring-2 focus:ring-[#E2B448]/25 focus:outline-none";
   const labelClass =
@@ -172,15 +208,26 @@ export function AdminOrdersClient({ orders = [] }) {
           ))}
         </div>
 
-        <div className="relative w-full lg:w-72">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#183F20]/45" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search order #, name, email..."
-            className="w-full rounded-full border border-[#183F20]/15 bg-[#F7F7EF]/60 py-2 pr-4 pl-10 text-sm text-[#183F20] placeholder:text-[#183F20]/45 focus:border-[#E2B448] focus:bg-white focus:outline-none"
-          />
+        <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center lg:w-auto">
+          <div className="relative w-full sm:w-72">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#183F20]/45" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search order #, name, email..."
+              className="w-full rounded-full border border-[#183F20]/15 bg-[#F7F7EF]/60 py-2 pr-4 pl-10 text-sm text-[#183F20] placeholder:text-[#183F20]/45 focus:border-[#E2B448] focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowAddOrder(true)}
+            className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#183F20] px-5 py-2.5 text-xs font-bold text-[#F7F7EF] shadow-xs transition-colors hover:bg-[#245C28]"
+          >
+            <Plus className="h-4 w-4 text-[#E2B448]" />
+            Add Order
+          </button>
         </div>
       </div>
 
@@ -219,7 +266,7 @@ export function AdminOrdersClient({ orders = [] }) {
                   >
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2">
-                        <span className="font-serif font-bold text-[#183F20]">
+                        <span className="font-sans font-bold tabular-nums text-[#183F20]">
                           #{order.order_number}
                         </span>
                         <span className="rounded-full bg-[#183F20]/10 px-2 py-0.5 text-[10px] font-bold uppercase text-[#183F20]">
@@ -253,7 +300,7 @@ export function AdminOrdersClient({ orders = [] }) {
                       )}
                     </td>
 
-                    <td className="whitespace-nowrap px-6 py-4 font-serif text-base font-bold text-[#183F20]">
+                    <td className="whitespace-nowrap px-6 py-4 font-sans text-base font-bold tabular-nums text-[#183F20]">
                       {formatCurrency(order.total_amount, order.currency || "INR")}
                     </td>
 
@@ -321,7 +368,7 @@ export function AdminOrdersClient({ orders = [] }) {
                     {formatDate(activeOrder.created_at)}
                   </span>
                 </div>
-                <p className="font-serif text-xl font-bold">
+                <p className="font-sans text-xl font-bold tabular-nums">
                   #{activeOrder.order_number} · {activeOrder.customer_name}
                 </p>
               </div>
@@ -342,7 +389,7 @@ export function AdminOrdersClient({ orders = [] }) {
                   <p className="text-[10px] font-bold uppercase tracking-wider text-stone-400">
                     Order Total
                   </p>
-                  <p className="font-serif text-2xl font-bold text-[#183F20]">
+                  <p className="font-sans text-2xl font-bold tabular-nums text-[#183F20]">
                     {formatCurrency(
                       activeOrder.total_amount,
                       activeOrder.currency || "INR"
@@ -520,6 +567,191 @@ export function AdminOrdersClient({ orders = [] }) {
                 userId={activeOrder.user_id}
               />
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Slide-over Drawer for Manual Order Entry */}
+      {showAddOrder && (
+        <div
+          onClick={() => setShowAddOrder(false)}
+          className="fixed inset-0 z-50 flex justify-end bg-black/45 backdrop-blur-xs"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="flex h-full w-full max-w-xl flex-col bg-[#F7F7EF] shadow-2xl"
+          >
+            <div className="flex items-center justify-between bg-[#183F20] px-6 py-5 text-white">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-widest text-[#E2B448]">
+                  Manual Order &amp; Revenue
+                </p>
+                <h3 className="font-serif text-xl font-bold text-white">
+                  Record Completed / Confirmed Order
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAddOrder(false)}
+                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <form
+              onSubmit={handleCreateOrder}
+              className="flex-1 space-y-4 overflow-y-auto p-6"
+            >
+              <div className="grid gap-4 rounded-3xl border border-[#183F20]/10 bg-white p-5 sm:grid-cols-2">
+                <div className="space-y-1.5 sm:col-span-2">
+                  <label className={labelClass}>Customer / Company Name *</label>
+                  <input
+                    name="customerName"
+                    required
+                    placeholder="e.g. Bharat Foods Pvt Ltd"
+                    className={inputClass}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className={labelClass}>Customer Email</label>
+                  <input
+                    name="customerEmail"
+                    type="email"
+                    placeholder="buyer@company.com"
+                    className={inputClass}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className={labelClass}>Phone / WhatsApp</label>
+                  <input
+                    name="customerPhone"
+                    placeholder="+91 98765 43210"
+                    className={inputClass}
+                  />
+                </div>
+                <div className="space-y-1.5 sm:col-span-2">
+                  <label className={labelClass}>Delivery City / Address</label>
+                  <input
+                    name="addressLine"
+                    placeholder="e.g. Mumbai, Maharashtra"
+                    className={inputClass}
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-4 rounded-3xl border border-[#183F20]/10 bg-white p-5 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <label className={labelClass}>Order Channel</label>
+                  <select name="orderChannel" defaultValue="b2b" className={inputClass}>
+                    <option value="b2b">Wholesale B2B</option>
+                    <option value="b2c">Retail B2C</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className={labelClass}>Product *</label>
+                  {products.length > 0 ? (
+                    <select
+                      value={manualProduct}
+                      onChange={(e) => setManualProduct(e.target.value)}
+                      className={inputClass}
+                    >
+                      {products.map((p) => (
+                        <option key={p.id} value={p.name}>
+                          {p.name}
+                        </option>
+                      ))}
+                      <option value="">Other (Type manually)</option>
+                    </select>
+                  ) : (
+                    <input
+                      name="customProduct"
+                      required
+                      placeholder="Product name"
+                      className={inputClass}
+                    />
+                  )}
+                </div>
+
+                {products.length > 0 && !manualProduct ? (
+                  <div className="space-y-1.5 sm:col-span-2">
+                    <label className={labelClass}>Custom Product Name *</label>
+                    <input
+                      name="customProduct"
+                      required
+                      placeholder="Enter product name"
+                      className={inputClass}
+                    />
+                  </div>
+                ) : null}
+
+                <div className="space-y-1.5">
+                  <label className={labelClass}>Quantity</label>
+                  <input
+                    name="quantity"
+                    type="number"
+                    step="0.01"
+                    min="0.01"
+                    defaultValue="1"
+                    className={inputClass}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className={labelClass}>Unit</label>
+                  <select name="unit" defaultValue="Metric Ton" className={inputClass}>
+                    <option value="Metric Ton">Metric Ton</option>
+                    <option value="Kilogram">Kilogram</option>
+                    <option value="Pack">Pack / Pouch</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className={labelClass}>Total Deal Amount *</label>
+                  <input
+                    name="totalAmount"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    required
+                    placeholder="e.g. 45000"
+                    className={inputClass}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className={labelClass}>Currency</label>
+                  <select name="currency" defaultValue="INR" className={inputClass}>
+                    <option value="INR">INR (₹)</option>
+                    <option value="USD">USD ($)</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className={labelClass}>Order Status</label>
+                  <select name="status" defaultValue="confirmed" className={inputClass}>
+                    <option value="confirmed">Confirmed</option>
+                    <option value="processing">Processing</option>
+                    <option value="shipped">Shipped</option>
+                    <option value="delivered">Delivered</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className={labelClass}>Payment Status</label>
+                  <select name="paymentStatus" defaultValue="paid" className={inputClass}>
+                    <option value="paid">Paid</option>
+                    <option value="pending">Pending</option>
+                  </select>
+                </div>
+              </div>
+
+              <Button type="submit" disabled={creatingOrder} className="w-full">
+                <Plus className="mr-1.5 h-4 w-4" />
+                {creatingOrder ? "Creating Order..." : "Save & Add Order"}
+              </Button>
+            </form>
           </div>
         </div>
       )}

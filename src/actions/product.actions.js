@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { requireRole, USER_ROLES } from "@/lib/auth";
 import { actionError, actionSuccess } from "@/lib/errors";
 import { toSlug } from "@/utils/format";
@@ -93,6 +94,20 @@ export async function upsertProductAction(payload) {
   }
 
   if (result.error) return actionError(result.error);
+
+  if (payload.detail_sections && typeof payload.detail_sections === "object") {
+    const admin = createAdminClient() || supabase;
+    const { error: detailsErr } = await admin.from("site_settings").upsert(
+      {
+        setting_key: `product_details:${result.data.id}`,
+        setting_value: payload.detail_sections,
+        is_public: true,
+      },
+      { onConflict: "setting_key" }
+    );
+    if (detailsErr) return actionError(detailsErr);
+  }
+
   revalidateProductPaths(result.data.slug);
   return actionSuccess(
     result.data,

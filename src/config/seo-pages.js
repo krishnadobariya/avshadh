@@ -26,11 +26,11 @@ export const SEO_LANDING_PAGES = {
     title: "DDGS Exporter from India",
     metaTitle: "DDGS Exporter from India | Bulk Container Supply | AVSHDH ORGANICS",
     metaDescription:
-      "Export-grade Indian DDGS supplied in container loads with FOB/CIF documentation and moisture-protected bulk packaging.",
+      "Export-grade Indian DDGS supplied in container loads with export documentation and moisture-protected bulk packaging.",
     intro:
       "Serving international feed importers and agri-commodity buyers with export-ready Indian DDGS backed by structured documentation and port-side coordination.",
     highlights: [
-      "Container-load bulk shipments (FOB / CIF options)",
+      "Container-load bulk & export shipments",
       "Moisture-controlled packing in jumbo bags or 50kg sacks",
       "Dedicated export desk for quotation and documentation",
     ],

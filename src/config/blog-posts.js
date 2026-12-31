@@ -291,8 +291,8 @@ export const BLOG_POSTS = [
         ],
       },
       {
-        heading: "FOB, CIF, and Mixed Container Flexibility",
-        body: "Whether you need a full 20ft FCL of Corn DDGS or a mixed LCL pallet combining Onion, Garlic, Tomato, and Ginger powders, clear Incoterms and palletized packaging prevent transit damage.",
+        heading: "Flexible Container & Palletized Export Supply",
+        body: "Whether you need a full 20ft FCL of Corn DDGS or a mixed LCL pallet combining Onion, Garlic, Tomato, and Ginger powders, clear shipping terms and palletized packaging prevent transit damage.",
       },
     ],
   },

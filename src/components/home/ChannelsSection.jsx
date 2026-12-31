@@ -63,7 +63,7 @@ export function ChannelsSection() {
                 </h3>
                 <p className="mt-3 text-sm leading-relaxed text-[#F7F7EF]/85">
                   25–50 kg bulk sacks and metric-ton orders of DDGS and
-                  dehydrated vegetable powders with FOB/CIF export support.
+                  dehydrated vegetable powders with global export support.
                 </p>
               </div>
 

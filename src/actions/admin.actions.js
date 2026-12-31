@@ -2,11 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { requireRole, USER_ROLES } from "@/lib/auth";
 import { actionError, actionSuccess } from "@/lib/errors";
 import { getEmailConfig, sendEmail } from "@/lib/email/mailer";
 import {
   adminLowStockTemplate,
+  orderConfirmationTemplate,
   orderDeliveryTemplate,
   orderShipmentTemplate,
   orderStatusUpdateTemplate,
@@ -106,7 +108,105 @@ export async function updateOrderStatusAction({
 
   revalidatePath("/admin/orders");
   revalidatePath("/admin");
+  revalidatePath("/admin/reports");
   return actionSuccess(null, "Order updated.");
+}
+
+export async function createManualOrderAction({
+  customerName,
+  customerEmail,
+  customerPhone,
+  orderChannel = "b2b",
+  productName,
+  quantity = 1,
+  unit = "Metric Ton",
+  totalAmount,
+  currency = "INR",
+  status = "confirmed",
+  paymentStatus = "paid",
+  addressLine = "",
+}) {
+  await requireRole([USER_ROLES.ADMIN], "/admin-login");
+  const admin = createAdminClient();
+  if (!admin) return actionError("Server admin client is not configured.");
+
+  const cleanName = String(customerName || "").trim();
+  const cleanProduct = String(productName || "").trim();
+  const numericQty = Number(quantity || 1);
+  const numericTotal = Number(totalAmount);
+
+  if (!cleanName || !cleanProduct || Number.isNaN(numericTotal) || numericTotal < 0) {
+    return actionError("Customer name, product, and valid total amount are required.");
+  }
+
+  const prefix = orderChannel === "b2c" ? "AVS" : "B2B";
+  const orderNumber = `${prefix}-${Date.now().toString(36).toUpperCase()}`;
+  const unitPrice = numericQty > 0 ? Number((numericTotal / numericQty).toFixed(2)) : numericTotal;
+  const cleanEmail = String(customerEmail || "").trim().toLowerCase() || null;
+
+  const { data: order, error: orderErr } = await admin
+    .from("orders")
+    .insert({
+      order_number: orderNumber,
+      customer_name: cleanName,
+      customer_email: cleanEmail || "avshdhorganics@gmail.com",
+      customer_phone: String(customerPhone || "").trim() || "N/A",
+      shipping_address: {
+        line1: String(addressLine || "").trim() || cleanName,
+        country: "India",
+      },
+      order_channel: orderChannel === "b2c" ? "b2c" : "b2b",
+      subtotal: numericTotal,
+      total_amount: numericTotal,
+      currency: currency || "INR",
+      status: status || "confirmed",
+      payment_status: paymentStatus || "paid",
+      payment_method: orderChannel === "b2b" ? "bank_transfer" : "manual",
+    })
+    .select("*")
+    .single();
+
+  if (orderErr) return actionError(orderErr);
+
+  await admin.from("order_items").insert({
+    order_id: order.id,
+    product_name: cleanProduct,
+    quantity: numericQty > 0 ? numericQty : 1,
+    unit: unit || "Metric Ton",
+    unit_price: unitPrice,
+    total_price: numericTotal,
+  });
+
+  if (paymentStatus === "paid") {
+    await admin.from("payments").insert({
+      order_id: order.id,
+      provider: "manual",
+      provider_payment_id: `MAN-${orderNumber}`,
+      amount: numericTotal,
+      currency: currency || "INR",
+      status: "captured",
+      paid_at: new Date().toISOString(),
+    });
+  }
+
+  if (cleanEmail) {
+    await sendEmail({
+      to: cleanEmail,
+      ...orderConfirmationTemplate({
+        orderId: order.id,
+        orderNumber: order.order_number,
+        customerName: cleanName,
+        totalAmount: numericTotal,
+        currency: currency || "INR",
+      }),
+    });
+  }
+
+  revalidatePath("/admin/orders");
+  revalidatePath("/admin");
+  revalidatePath("/admin/reports");
+  revalidatePath("/admin/transactions");
+  return actionSuccess(order, `Order ${orderNumber} created.`);
 }
 
 export async function adjustInventoryAction({
