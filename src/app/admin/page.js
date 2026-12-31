@@ -35,7 +35,7 @@ const QUICK_SHORTCUTS = [
   {
     href: "/admin/orders",
     title: "Order Management",
-    subtitle: "Track B2C & B2B fulfillment",
+    subtitle: "Track bulk order fulfillment",
     icon: ShoppingCart,
   },
   {
@@ -75,11 +75,11 @@ async function AdminOverviewMetrics() {
       note: "Registered accounts",
     },
     {
-      label: "Total B2C Orders",
+      label: "Total Orders",
       value: stats.totalB2cOrders,
       href: "/admin/orders",
       icon: ShoppingCart,
-      note: "Retail orders placed",
+      note: "Orders placed",
     },
     {
       label: "Pending Orders",
@@ -89,7 +89,7 @@ async function AdminOverviewMetrics() {
       note: "Awaiting fulfillment",
     },
     {
-      label: "Total B2B Enquiries",
+      label: "Total Enquiries",
       value: stats.totalEnquiries,
       href: "/admin/enquiries",
       icon: Globe,

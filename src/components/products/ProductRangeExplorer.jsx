@@ -136,8 +136,8 @@ export function ProductRangeExplorer({
           Our Products
         </h2>
         <p className="mx-auto mt-3 max-w-lg text-xs leading-relaxed text-[#183F20]/85 sm:text-sm">
-          Filter by category or grade, pick a pack size to add directly to your
-          cart, or request a bulk B2B quotation.
+          Filter by category or grade, view full product details, or send a bulk
+          purchase enquiry.
         </p>
 
         {/* Category & Grade Filter Bar + Search */}

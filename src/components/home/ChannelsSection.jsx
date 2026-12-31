@@ -59,11 +59,11 @@ export function ChannelsSection() {
               <div>
                 <span className="inline-block h-0.5 w-8 rounded-full bg-[#E2B448]" />
                 <h3 className="mt-4 font-serif text-2xl font-bold leading-snug text-white">
-                  Global Export &amp; B2B Supply
+                  Global Export Supply
                 </h3>
                 <p className="mt-3 text-sm leading-relaxed text-[#F7F7EF]/85">
                   25–50 kg bulk sacks and metric-ton orders of DDGS and
-                  dehydrated vegetable powders with global export support.
+                  dehydrated vegetable powders with full export documentation.
                 </p>
               </div>
 
@@ -97,21 +97,20 @@ export function ChannelsSection() {
               <div>
                 <span className="inline-block h-0.5 w-8 rounded-full bg-[#C6A64B]" />
                 <h3 className="mt-4 font-serif text-2xl font-bold leading-snug text-[#183F20]">
-                  B2C Retail (India)
+                  Domestic Bulk Supply (India)
                 </h3>
                 <p className="mt-3 text-sm leading-relaxed text-stone-700">
-                  Resealable home kitchen packs of pure onion, tomato, garlic,
-                  and ginger powders with transparent INR pricing and pan-India
-                  delivery.
+                  Bulk sacks and custom pack quantities of pure onion, tomato,
+                  garlic, and ginger powders with pan-India dispatch.
                 </p>
               </div>
 
               <div className="mt-6">
                 <Link
-                  href="/shop"
+                  href="/products"
                   className="inline-flex items-center gap-1.5 rounded-xl bg-[#183F20] px-5 py-2.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#245C28]"
                 >
-                  Shop Online
+                  Browse Products
                   <ArrowRight className="h-3.5 w-3.5 text-[#E2B448]" />
                 </Link>
               </div>

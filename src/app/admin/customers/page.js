@@ -28,7 +28,7 @@ export default function AdminCustomersPage() {
       <AdminPageHeader
         badge="Accounts"
         title="Customer Management"
-        description="View retail customers, B2B wholesale buyer accounts, and global chat history."
+        description="View registered buyer accounts and global chat history."
         icon={Users}
       />
       <Suspense fallback={<LoadingState label="Loading customers..." />}>

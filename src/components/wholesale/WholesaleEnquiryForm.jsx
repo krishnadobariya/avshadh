@@ -111,13 +111,13 @@ export function WholesaleEnquiryForm({ products = [], initialProduct = "", defau
         <div className="border-b border-stone-100 pb-6">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF2E6] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#183F20]">
             <Sparkles className="h-3.5 w-3.5 text-[#C6A64B]" />
-            B2B &amp; B2C Product Enquiry
+            Bulk &amp; Export Enquiry
           </span>
           <h2 className="mt-3 font-serif text-2xl font-bold tracking-tight text-[#183F20] sm:text-3xl">
-            Request a Product &amp; Price Quote
+            Request a Bulk Price Quote
           </h2>
           <p className="mt-1.5 text-sm text-stone-600">
-            Enquire for personal retail packs (B2C) or bulk wholesale &amp; global export orders (B2B) across DDGS and dehydrated powders.
+            Enquire for bulk wholesale and global export orders across DDGS and dehydrated powders.
           </p>
         </div>
 
@@ -138,53 +138,14 @@ export function WholesaleEnquiryForm({ products = [], initialProduct = "", defau
               <span className="h-px flex-1 bg-stone-100" />
             </div>
 
-            <div className="grid grid-cols-2 gap-2 rounded-2xl border border-stone-200 bg-[#F9F9F4] p-1.5">
-              <button
-                type="button"
-                onClick={() => {
-                  setValue("customerSegment", "b2b");
-                  setValue("unit", "Metric Ton");
-                }}
-                className={`flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-all sm:text-sm ${
-                  selectedSegment === "b2b"
-                    ? "bg-[#183F20] text-white shadow-xs"
-                    : "text-[#183F20]/70 hover:bg-white"
-                }`}
-              >
-                <Package className="h-3.5 w-3.5 text-[#E2B448]" />
-                Business / Bulk (B2B)
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setValue("customerSegment", "b2c");
-                  setValue("unit", "Kilogram");
-                }}
-                className={`flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-all sm:text-sm ${
-                  selectedSegment === "b2c"
-                    ? "bg-[#183F20] text-white shadow-xs"
-                    : "text-[#183F20]/70 hover:bg-white"
-                }`}
-              >
-                <Sparkles className="h-3.5 w-3.5 text-[#E2B448]" />
-                Personal / Retail (B2C)
-              </button>
-            </div>
-
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <label className={labelClass}>
-                  {selectedSegment === "b2c"
-                    ? "Company / Organization (Optional)"
-                    : "Company or Farm Name"}
+                  Company or Buyer Name
                 </label>
                 <input
                   {...register("companyName")}
-                  placeholder={
-                    selectedSegment === "b2c"
-                      ? "Optional for personal orders"
-                      : "e.g. Bharat Foods Pvt Ltd"
-                  }
+                  placeholder="e.g. Bharat Foods Pvt Ltd"
                   className={inputClass}
                 />
                 {errors.companyName ? (

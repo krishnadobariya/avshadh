@@ -53,16 +53,8 @@ export function AdminCustomersClient({ customers = [] }) {
                       <p className="text-xs text-stone-500">{c.phone || "—"}</p>
                     </td>
                     <td className="px-5 py-3.5">
-                      <span
-                        className={`rounded-full px-3 py-1 text-xs font-bold ${
-                          c.role === "b2b_buyer"
-                            ? "bg-amber-100 text-amber-800"
-                            : "bg-[#EEF2E6] text-[#183F20]"
-                        }`}
-                      >
-                        {c.role === "b2b_buyer"
-                          ? "Wholesale Buyer"
-                          : "Retail Customer"}
+                      <span className="rounded-full bg-[#EEF2E6] px-3 py-1 text-xs font-bold text-[#183F20]">
+                        Buyer
                       </span>
                     </td>
                     <td className="px-5 py-3.5 text-stone-600">

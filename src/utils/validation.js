@@ -47,6 +47,7 @@ export const loginSchema = z.object({
 
 export const retailRegisterSchema = z.object({
   fullName: z.string().trim().min(2, "Full name is required"),
+  companyName: z.string().trim().optional().or(z.literal("")),
   email: z.string().trim().email("Valid email address is required"),
   phone: z.string().trim().min(10, "Valid phone number is required"),
   password: z.string().min(8, "Password must be at least 8 characters"),

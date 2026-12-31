@@ -13,7 +13,7 @@ const QUALITY_POINTS = [
   "Batch-level moisture and particle-size checks",
   "Clean-label ingredients without unnecessary fillers",
   "Food-grade multi-layer packaging for shelf stability",
-  "Traceable lot documentation for B2B shipments",
+  "Traceable lot documentation for bulk shipments",
 ];
 
 export function ProcessAndQualitySection() {
@@ -82,8 +82,9 @@ export function ProcessAndQualitySection() {
                 Consistent Standards Across Every Batch
               </h2>
               <p className="text-sm leading-relaxed text-stone-700">
-                Every shipment—whether a domestic retail parcel or a bulk B2B order—is
-                checked for purity, texture, and protective packaging integrity.
+                Every shipment—whether a domestic order or an international bulk
+                container—is checked for purity, texture, and protective packaging
+                integrity.
               </p>
               <Link
                 href="/quality"

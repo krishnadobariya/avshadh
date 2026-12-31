@@ -18,7 +18,7 @@ const HERO_SLIDES = [
   {
     eyebrow: "Welcome to Our Land · Farm to Powder",
     title: "Fresh Harvests, Milled Purely",
-    badge: "25–50 kg Bulk Sacks & Retail Pouches",
+    badge: "25–50 kg Bulk Sacks & Export Packs",
     productLabel: "Vine-Ripened SD Tomato Powder",
     mainImage: "/images/prod-tomato-powder.jpg",
     miniImage: "/images/single-garlic.jpg",

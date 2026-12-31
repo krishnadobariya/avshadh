@@ -3,10 +3,10 @@ export const siteConfig = {
   shortName: "AVSHDH",
   logoPath: "/images/AVSHDH ORGANICS.png",
   description:
-    "International B2B and B2C supplier of DDGS, dehydrated onion powder, tomato powder, garlic powder, ginger powder, and organic agricultural ingredients.",
+    "International bulk and export supplier of DDGS, dehydrated onion powder, tomato powder, garlic powder, ginger powder, and organic agricultural ingredients.",
   url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
   markets: ["India (Domestic)", "International Export"],
-  businessModels: ["Global Export (B2B)", "B2C Retail"],
+  businessModels: ["Global Export", "Domestic Bulk Supply"],
   contact: {
     email: "avshdhorganics@gmail.com",
     exportEmail: "avshdhorganics@gmail.com",

@@ -54,32 +54,15 @@ async function AdminEnquiriesList() {
           </tr>
         </thead>
         <tbody className="divide-y divide-[#183F20]/10">
-          {data.map((item) => {
-            const isB2c =
-              item.customer_segment === "b2c" ||
-              item.company_name === "Retail / Individual Buyer" ||
-              (item.unit === "Kilogram" && Number(item.quantity || 0) < 25);
-
-            return (
+          {data.map((item) => (
             <tr
               key={item.id}
               className="transition-colors hover:bg-[#F7F7EF]/60"
             >
               <td className="px-6 py-4">
-                <div className="flex items-center gap-2">
-                  <p className="font-serif font-bold text-[#183F20]">
-                    {item.company_name}
-                  </p>
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                      isB2c
-                        ? "bg-sky-100 text-sky-800"
-                        : "bg-[#EEF2E6] text-[#183F20]"
-                    }`}
-                  >
-                    {isB2c ? "B2C" : "B2B"}
-                  </span>
-                </div>
+                <p className="font-serif font-bold text-[#183F20]">
+                  {item.company_name}
+                </p>
                 <p className="text-xs text-stone-500">
                   {item.contact_name} · {item.email}
                 </p>
@@ -115,8 +98,7 @@ async function AdminEnquiriesList() {
                 </Link>
               </td>
             </tr>
-            );
-          })}
+          ))}
         </tbody>
       </table>
     </div>
@@ -128,8 +110,8 @@ export default function AdminEnquiriesPage() {
     <div className="space-y-8">
       <AdminPageHeader
         badge="Global Export Desk"
-        title="B2B & Export Enquiries"
-        description="Review incoming domestic wholesale and international bulk requests."
+        title="Bulk & Export Enquiries"
+        description="Review incoming domestic and international bulk requests."
         icon={Globe}
       />
       <Suspense fallback={<LoadingState label="Loading enquiries..." />}>

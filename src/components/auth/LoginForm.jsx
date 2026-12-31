@@ -50,7 +50,7 @@ export function LoginForm({ nextPath = "/account" }) {
           Log in
         </h1>
         <p className="mt-1.5 text-xs text-stone-500">
-          Sign in to your retail, B2B buyer, or admin account.
+          Sign in to your AVSHDH ORGANICS account.
         </p>
 
         <form onSubmit={handleSubmit(onSubmit)} className="mt-7 space-y-4">

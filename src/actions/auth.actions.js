@@ -118,6 +118,9 @@ export async function registerRetailAction(rawInput) {
   const userMetadata = {
     account_type: "customer",
     full_name: validation.data.fullName,
+    ...(validation.data.companyName
+      ? { company_name: validation.data.companyName }
+      : {}),
     phone: validation.data.phone,
     country: "India",
   };

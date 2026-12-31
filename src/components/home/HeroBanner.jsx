@@ -96,7 +96,7 @@ export function HeroBanner() {
           {/* Content inside the green dome (all original content preserved) */}
           <div className="relative z-20 max-w-xl pl-2 pr-4 text-white sm:pl-8 lg:pl-10">
             <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#E2B448] sm:text-xs">
-              India · Global Export · B2B &amp; B2C
+              India · Global Bulk &amp; Export
             </p>
 
             <h1 className="mt-3 font-serif text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[54px]">
@@ -107,8 +107,8 @@ export function HeroBanner() {
 
             <p className="mt-4 max-w-lg text-sm leading-relaxed text-[#F7F7EF]/90 sm:text-base">
               AVSHDH ORGANICS supplies DDGS, dehydrated onion, tomato, garlic,
-              and ginger powders for B2B wholesale buyers, international
-              importers, and domestic retail kitchens.
+              and ginger powders in bulk for wholesale buyers, food
+              manufacturers, and international importers.
             </p>
 
             {/* Unified Command Search Dock */}
@@ -136,7 +136,7 @@ export function HeroBanner() {
               </form>
             </div>
 
-            {/* Dual Channel Action Cards (B2B + B2C) */}
+            {/* Dual Action Cards */}
             <div className="mt-5 grid max-w-md grid-cols-1 gap-2.5 pb-4 sm:grid-cols-2">
               <Link
                 href="/wholesale#quote-form"
@@ -144,10 +144,10 @@ export function HeroBanner() {
               >
                 <div className="leading-tight">
                   <span className="block text-[10px] font-bold uppercase tracking-wider text-[#143518]/75">
-                    B2B Wholesale
+                    Bulk &amp; Export
                   </span>
                   <span className="mt-0.5 block text-xs font-extrabold sm:text-[13px]">
-                    Request B2B Quote
+                    Request Bulk Quote
                   </span>
                 </div>
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[#143518] text-[#E2B448] transition-transform group-hover:translate-x-0.5">
@@ -156,15 +156,15 @@ export function HeroBanner() {
               </Link>
 
               <Link
-                href="/shop"
+                href="/products"
                 className="group flex items-center justify-between rounded-2xl border border-white/25 bg-[#122D15]/75 px-4 py-3 text-white backdrop-blur-md transition-all hover:border-[#E2B448]/70 hover:bg-[#122D15]"
               >
                 <div className="leading-tight">
                   <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#E2B448]">
-                    Direct Retail
+                    Our Range
                   </span>
                   <span className="mt-0.5 block text-xs font-bold sm:text-[13px]">
-                    Shop Online (B2C)
+                    Explore Products
                   </span>
                 </div>
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#E2B448] transition-colors group-hover:bg-[#E2B448] group-hover:text-[#143518]">

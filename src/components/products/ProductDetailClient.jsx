@@ -215,7 +215,7 @@ export function ProductDetailClient({ product, initialWishlisted = false }) {
               </button>
             </div>
             <p className="text-xs text-stone-500">
-              Available in B2B bulk (25–50 kg bags) &amp; B2C retail pouches · Lab COA &amp; pan-India / global export dispatch.
+              Available in bulk (25–50 kg bags) &amp; custom pack quantities · Lab COA &amp; pan-India / global export dispatch.
             </p>
           </div>
         </div>
@@ -480,7 +480,7 @@ export function ProductDetailClient({ product, initialWishlisted = false }) {
                   </p>
                   <p>
                     <strong className="text-[#E2B448]">Consistent Year-Round Supply:</strong>{" "}
-                    Reliable inventory for both B2B contract manufacturing and B2C retail orders.
+                    Reliable inventory for food manufacturers, wholesale buyers, and bulk orders.
                   </p>
                   <p>
                     <strong className="text-[#E2B448]">Export-Ready Documentation:</strong>{" "}
@@ -527,7 +527,7 @@ export function ProductDetailClient({ product, initialWishlisted = false }) {
             Get pricing &amp; dispatch details for {product.name}
           </h2>
           <p className="text-xs text-[#F7F7EF]/80 sm:text-sm">
-            Share your required quantity (B2B bulk or B2C retail) and our desk will respond promptly.
+            Share your required bulk quantity and our desk will respond promptly.
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap gap-3">

@@ -79,7 +79,7 @@ export function Footer() {
               </li>
               <li className="flex items-center gap-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#E2B448]" />
-                B2C Resealable Retail Packs
+                Custom Bulk &amp; Wholesale Packs
               </li>
               <li className="flex items-center gap-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#E2B448]" />

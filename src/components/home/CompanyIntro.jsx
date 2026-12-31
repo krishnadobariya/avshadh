@@ -135,15 +135,14 @@ export function CompanyIntro() {
             <CornerPetalWatermark />
             <div>
               <p className="font-serif text-4xl font-bold tracking-tight">
-                B2B &amp; B2C
+                Bulk &amp; Export
               </p>
               <p className="mt-1 text-xs font-semibold text-stone-700">
-                India &amp; Global Export
+                India &amp; Worldwide
               </p>
             </div>
             <p className="relative z-10 text-xs leading-relaxed text-stone-700">
-              Serving Indian retail households, wholesale traders, and
-              international importers.
+              Serving domestic buyers, wholesale traders, and global importers.
             </p>
           </div>
         </div>
